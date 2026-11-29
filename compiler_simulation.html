@@ -1,0 +1,366 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compiler Phases Simulator</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#08111f;--panel:#111e30;--panel2:#17263b;
+  --text:#edf4ff;--muted:#9aacc4;--blue:#53a8ff;
+  --green:#42d99b;--orange:#ffbd59;--red:#ff7070;
+}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,Arial,sans-serif;
+}
+header{
+  padding:22px 16px 16px;text-align:center;
+  background:linear-gradient(135deg,#102c4c,#14213b);
+  border-bottom:1px solid #263b56;
+}
+header h1{font-size:clamp(22px,5vw,32px);margin:0 0 7px}
+header p{margin:0;color:#b8c9df;font-size:14px}
+main{max-width:850px;margin:auto;padding:14px}
+.panel{
+  background:var(--panel);border:1px solid #263b56;
+  border-radius:16px;padding:15px;margin-bottom:14px;
+}
+h2{font-size:18px;margin:0 0 12px}
+h3{font-size:15px;margin:0 0 9px}
+.muted{color:var(--muted);font-size:13px}
+textarea{
+  width:100%;min-height:125px;resize:vertical;
+  background:#07101d;color:#d8f3ff;border:1px solid #35516f;
+  border-radius:10px;padding:12px;font:14px/1.6 monospace;
+}
+button{
+  border:0;border-radius:10px;padding:12px 16px;
+  background:#247bd0;color:white;font-weight:700;
+  cursor:pointer;font-size:14px;
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.secondary{background:#263b55}
+button.green{background:#168b68}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pipeline{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+}
+.phase{
+  background:var(--panel2);border:1px solid #304660;
+  border-radius:10px;padding:10px 5px;text-align:center;
+  font-size:12px;color:#b7c8dd;position:relative;
+}
+.phase .num{
+  display:block;font-size:11px;color:#8ba5c4;margin-bottom:4px;
+}
+.phase.active{
+  border:2px solid var(--green);background:#123a36;
+  color:#fff;box-shadow:0 0 15px #42d99b33;
+}
+.phase.done{border-color:#287b68;color:var(--green)}
+.progress{
+  height:8px;background:#26374e;border-radius:20px;
+  overflow:hidden;margin:12px 0 5px;
+}
+.progress div{
+  height:100%;width:0;background:linear-gradient(90deg,#37a6ff,#42d99b);
+  transition:width .3s;
+}
+.phase-heading{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.tag{
+  font-size:11px;padding:5px 9px;border-radius:20px;
+  background:#183b38;color:#6af0bd;white-space:nowrap;
+}
+.description{line-height:1.65;color:#c6d5e8;font-size:14px}
+.output{
+  background:#07101d;border:1px solid #2b405b;
+  padding:12px;border-radius:10px;overflow-x:auto;
+  font:13px/1.8 monospace;white-space:pre-wrap;
+  color:#bde9ff;min-height:85px;
+}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:9px 7px;border-bottom:1px solid #293d56;text-align:left}
+th{color:#8fc9ff}
+.tree{
+  display:flex;flex-direction:column;align-items:center;
+  gap:7px;padding:10px 0;
+}
+.node{
+  background:#1b3551;border:1px solid #4c8fca;
+  border-radius:8px;padding:8px 13px;font:13px monospace;
+}
+.tree-row{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+.arrow{color:var(--orange);font-size:18px}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.compare .output{font-size:12px}
+.label{font-size:11px;color:var(--muted);margin-bottom:6px}
+.tip{
+  background:#192b40;border-left:3px solid var(--orange);
+  padding:10px;border-radius:7px;font-size:13px;line-height:1.6;
+  margin-top:12px;
+}
+.footer{text-align:center;color:#8296af;font-size:12px;padding:10px}
+@media(max-width:480px){
+  main{padding:10px}
+  .panel{padding:12px}
+  .pipeline{grid-template-columns:repeat(2,1fr)}
+  .phase{padding:11px 5px}
+  button{flex:1}
+  .compare{grid-template-columns:1fr}
+  header{padding:19px 10px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚙️ Compiler Phases Simulator</h1>
+  <p>Understand how source code becomes machine instructions</p>
+</header>
+
+<main>
+
+<section class="panel">
+  <h2>💻 Step 1: Enter a C Program</h2>
+  <p class="muted">Try the sample program or edit the code.</p>
+  <textarea id="source">int main() {
+    int a = 10;
+    int b = 20;
+    int sum = a + b;
+    return sum;
+}</textarea>
+  <div class="actions">
+    <button class="green" onclick="loadSample()">↻ Load Sample</button>
+    <button onclick="startSimulation()">▶ Start Simulation</button>
+  </div>
+  <p class="muted" id="inputMessage">This educational simulator demonstrates the compiler pipeline for the sample program.</p>
+</section>
+
+<section class="panel">
+  <h2>🔄 Compiler Pipeline</h2>
+  <div class="pipeline" id="pipeline">
+    <div class="phase active" data-phase="0"><span class="num">PHASE 01</span>🔤 Lexical Analysis</div>
+    <div class="phase" data-phase="1"><span class="num">PHASE 02</span>🌳 Syntax Analysis</div>
+    <div class="phase" data-phase="2"><span class="num">PHASE 03</span>🧠 Semantic Analysis</div>
+    <div class="phase" data-phase="3"><span class="num">PHASE 04</span>📝 Intermediate Code</div>
+    <div class="phase" data-phase="4"><span class="num">PHASE 05</span>🚀 Code Optimization</div>
+    <div class="phase" data-phase="5"><span class="num">PHASE 06</span>⚡ Target Code</div>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <div class="muted" id="progressText">Phase 1 of 6</div>
+</section>
+
+<section class="panel" id="visualPanel">
+  <div class="phase-heading">
+    <h2 id="phaseTitle">🔤 Phase 1: Lexical Analysis</h2>
+    <span class="tag" id="phaseTag">SCANNING</span>
+  </div>
+  <p class="description" id="phaseDescription">
+    The lexical analyzer reads the source code character by character and groups them into meaningful units called tokens.
+  </p>
+  <div id="visualContent"></div>
+  <div class="tip" id="phaseTip">
+    💡 Analogy: Like reading a sentence and identifying individual words, numbers and punctuation marks.
+  </div>
+  <div class="actions">
+    <button class="secondary" id="prevBtn" onclick="changePhase(-1)" disabled>← Previous</button>
+    <button id="nextBtn" onclick="changePhase(1)">Next Phase →</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>🎯 Remember the Six Phases</h2>
+  <div class="description">
+    <p>1. Lexical Analysis → Identifies tokens.</p>
+    <p>2. Syntax Analysis → Checks grammar.</p>
+    <p>3. Semantic Analysis → Checks meaning.</p>
+    <p>4. Intermediate Code Generation → Creates intermediate representation.</p>
+    <p>5. Code Optimization → Improves the code.</p>
+    <p>6. Target Code Generation → Produces target instructions.</p>
+  </div>
+  <div class="tip">Remember: Lexical = Words, Syntax = Grammar, Semantic = Meaning.</div>
+</section>
+
+<div class="footer">Made for classroom learning • Compiler Design</div>
+</main>
+
+<script>
+const phases = [
+{
+ title:"🔤 Phase 1: Lexical Analysis",
+ tag:"SCANNING",
+ description:"The lexical analyzer (scanner) reads the source code character by character and groups characters into meaningful units called tokens.",
+ tip:"💡 Analogy: Like separating a sentence into words, numbers and punctuation marks.",
+ render:()=>{
+  const tokens=[
+   ["int","KEYWORD"],["main","IDENTIFIER"],["(","SEPARATOR"],
+   [")","SEPARATOR"],["{","SEPARATOR"],["int","KEYWORD"],
+   ["a","IDENTIFIER"],["=","OPERATOR"],["10","NUMBER"],
+   [";","SEPARATOR"],["int","KEYWORD"],["b","IDENTIFIER"],
+   ["=","OPERATOR"],["20","NUMBER"],[";","SEPARATOR"],
+   ["int","KEYWORD"],["sum","IDENTIFIER"],["=","OPERATOR"],
+   ["a","IDENTIFIER"],["+","OPERATOR"],["b","IDENTIFIER"],
+   [";","SEPARATOR"],["return","KEYWORD"],["sum","IDENTIFIER"],
+   [";","SEPARATOR"],["}","SEPARATOR"]
+  ];
+  return `<h3>🔍 Tokenization</h3><div style="overflow-x:auto"><table>
+  <tr><th>Lexeme</th><th>Token Type</th></tr>
+  ${tokens.map(t=>`<tr><td>${t[0]}</td><td>${t[1]}</td></tr>`).join("")}
+  </table></div><div class="tip">A lexeme is the actual text. A token is its category. For example, <b>int</b> is a lexeme classified as a KEYWORD.</div>`;
+ }
+},
+{
+ title:"🌳 Phase 2: Syntax Analysis",
+ tag:"PARSING",
+ description:"The parser checks whether the tokens follow the grammar rules of C. It builds a structure called a Parse Tree or Abstract Syntax Tree (AST).",
+ tip:"💡 Analogy: Grammar checking. 'I eat mango' is grammatically correct; 'Eat I mango' is not correct in ordinary English.",
+ render:()=>`
+ <h3>🌲 Simplified Syntax Tree</h3>
+ <div class="tree">
+  <div class="node">Program</div><div class="arrow">↓</div>
+  <div class="node">Function: main()</div><div class="arrow">↓</div>
+  <div class="node">Compound Statement { }</div><div class="arrow">↓</div>
+  <div class="tree-row">
+   <div class="node">Declaration: a = 10</div>
+   <div class="node">Declaration: b = 20</div>
+  </div>
+  <div class="arrow">↓</div>
+  <div class="node">Declaration: sum = a + b</div>
+  <div class="arrow">↓</div>
+  <div class="node">Return: sum</div>
+ </div>
+ <div class="tip">The parser checks missing semicolons, unmatched brackets and incorrect grammar structure.</div>`
+},
+{
+ title:"🧠 Phase 3: Semantic Analysis",
+ tag:"MEANING CHECK",
+ description:"The semantic analyzer checks whether the program makes logical sense according to language rules. It checks variable declarations, data types, scope and function usage.",
+ tip:"💡 Analogy: A sentence may have correct grammar but still have a meaningless statement. Semantic analysis checks the meaning.",
+ render:()=>`
+ <h3>🔎 Semantic Checks</h3>
+ <div class="output">int a = 10;       ✅ Valid
+int b = 20;       ✅ Valid
+int sum = a + b;  ✅ Valid
+return sum;       ✅ Valid</div>
+ <h3 style="margin-top:15px">Example: Semantic Error</h3>
+ <div class="output">int a = 10;
+int sum = a + unknown;
+                 ❌ unknown is not declared</div>
+ <div class="tip">The parser may accept the grammar, but semantic analysis detects that <b>unknown</b> has no declaration.</div>`
+},
+{
+ title:"📝 Phase 4: Intermediate Code Generation",
+ tag:"IR GENERATION",
+ description:"After checking the program, the compiler converts it into an intermediate representation (IR). This representation is easier to optimize and translate into different machines.",
+ tip:"💡 Analogy: Converting a message into a common language before translating it into different languages.",
+ render:()=>`
+ <h3>Three-Address Code (TAC)</h3>
+ <div class="output">t1 = 10
+t2 = 20
+t3 = t1 + t2
+sum = t3
+return sum</div>
+ <h3 style="margin-top:15px">What is a temporary variable?</h3>
+ <div class="output">t1, t2, t3 = Temporary variables</div>
+ <div class="tip">Three-address code generally uses at most three addresses (two operands and one result) in an instruction.</div>`
+},
+{
+ title:"🚀 Phase 5: Code Optimization",
+ tag:"OPTIMIZATION",
+ description:"The compiler improves intermediate code to make it faster or smaller without changing the program's meaning.",
+ tip:"💡 Analogy: Finding a shorter route to reach the same destination.",
+ render:()=>`
+ <h3>Before vs After Optimization</h3>
+ <div class="compare">
+  <div><div class="label">BEFORE</div>
+   <div class="output">t1 = 10
+t2 = 20
+t3 = t1 + t2
+sum = t3</div>
+  </div>
+  <div><div class="label">AFTER</div>
+   <div class="output">sum = 30</div>
+  </div>
+ </div>
+ <h3 style="margin-top:15px">Important Optimization Techniques</h3>
+ <div class="output">1. Constant Folding
+   10 + 20 → 30
+
+2. Dead Code Elimination
+   Remove unused instructions
+
+3. Common Subexpression Elimination
+   Reuse an already calculated expression</div>
+ <div class="tip">Optimization must preserve the original program's behavior. The example assumes the values are constants and no other relevant side effects exist.</div>`
+},
+{
+ title:"⚡ Phase 6: Target Code Generation",
+ tag:"CODE GENERATION",
+ description:"The final phase translates the optimized intermediate code into target instructions such as assembly or machine code for a particular processor.",
+ tip:"💡 Analogy: Translating a prepared plan into instructions that a specific machine can execute.",
+ render:()=>`
+ <h3>Example Target Instructions</h3>
+ <div class="output">MOV R1, #30
+MOV R2, R1
+RET R2</div>
+ <h3 style="margin-top:15px">What do these instructions mean?</h3>
+ <div class="output">MOV R1, #30  → Put 30 into register R1
+MOV R2, R1   → Copy R1 into R2
+RET R2       → Return the value in R2</div>
+ <div class="tip">These are illustrative assembly-like instructions, not the exact output of a particular C compiler or processor.</div>
+ <h3 style="margin-top:15px">🎉 Compilation Pipeline Completed!</h3>
+ <p class="description">Source code has passed through all six phases and has been translated into target instructions.</p>`
+}
+];
+
+let current=0;
+
+function showPhase(){
+ const p=phases[current];
+ document.getElementById("phaseTitle").textContent=p.title;
+ document.getElementById("phaseTag").textContent=p.tag;
+ document.getElementById("phaseDescription").textContent=p.description;
+ document.getElementById("phaseTip").innerHTML=p.tip;
+ document.getElementById("visualContent").innerHTML=p.render();
+ document.getElementById("prevBtn").disabled=current===0;
+ document.getElementById("nextBtn").textContent=
+  current===5?"↻ Restart Simulation":"Next Phase →";
+ document.getElementById("progressBar").style.width=((current+1)/6*100)+"%";
+ document.getElementById("progressText").textContent=`Phase ${current+1} of 6`;
+ document.querySelectorAll(".phase").forEach((el,i)=>{
+  el.classList.toggle("active",i===current);
+  el.classList.toggle("done",i<current);
+ });
+}
+
+function changePhase(direction){
+ if(current===5 && direction===1){current=0}
+ else{current=Math.max(0,Math.min(5,current+direction))}
+ showPhase();
+ document.getElementById("visualPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function startSimulation(){
+ current=0;
+ showPhase();
+ document.getElementById("visualPanel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function loadSample(){
+ document.getElementById("source").value=`int main() {
+    int a = 10;
+    int b = 20;
+    int sum = a + b;
+    return sum;
+}`;
+ document.getElementById("inputMessage").textContent="Sample C program loaded.";
+ current=0;
+ showPhase();
+}
+showPhase();
+</script>
+</body>
+</html>
