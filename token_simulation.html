@@ -1,0 +1,457 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DFA Lexical Analyzer Simulator</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#08111e;--panel:#111e30;--panel2:#192b40;
+ --text:#edf5ff;--muted:#9cb0c9;--blue:#4ca9ff;
+ --green:#42dda2;--orange:#ffbd59;--red:#ff7373;
+}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:system-ui,Arial,sans-serif}
+header{text-align:center;padding:22px 14px;
+ background:linear-gradient(135deg,#153b60,#17243d);
+ border-bottom:1px solid #29435e}
+header h1{font-size:clamp(22px,5vw,30px);margin:0 0 7px}
+header p{font-size:13px;color:#c2d5eb;margin:0}
+main{max-width:950px;margin:auto;padding:13px}
+.panel{background:var(--panel);border:1px solid #293e58;
+ border-radius:15px;padding:14px;margin-bottom:13px}
+h2{font-size:17px;margin:0 0 12px}
+h3{font-size:14px;margin:12px 0 8px}
+.muted{font-size:12px;color:var(--muted)}
+textarea{width:100%;min-height:105px;background:#07101c;
+ color:#bde9ff;border:1px solid #35516e;border-radius:10px;
+ padding:12px;font:14px/1.7 monospace;resize:vertical}
+button,select{border:0;border-radius:9px;padding:11px 13px;
+ font-size:13px;font-weight:700;cursor:pointer}
+button{background:#237aca;color:white}
+button.secondary{background:#2a3d55}
+button.green{background:#168b68}
+button:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.examples{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.examples button{background:#203c59;color:#bfe1ff;padding:8px 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel2);border-radius:10px;padding:12px}
+.stat strong{display:block;font-size:22px;color:var(--green)}
+.stat span{font-size:11px;color:var(--muted)}
+.dfa{
+ display:flex;flex-wrap:wrap;justify-content:center;align-items:center;
+ gap:9px;padding:15px 4px;
+}
+.state{
+ min-width:66px;height:66px;border:2px solid #6683a4;
+ border-radius:50%;display:flex;align-items:center;
+ justify-content:center;flex-direction:column;
+ background:#172a40;font-size:13px;font-weight:800;
+ position:relative;
+}
+.state small{font-size:9px;color:#a9bfd7;font-weight:500}
+.state.active{border-color:var(--green);background:#17483c;
+ box-shadow:0 0 18px #42dda244}
+.state.accept{border-style:double;border-width:4px}
+.edge{color:var(--orange);font-size:12px;text-align:center}
+.edge b{display:block;font-size:19px}
+.dfa-note{text-align:center;color:var(--muted);font-size:12px}
+.codeview{background:#07101c;border-radius:10px;padding:13px;
+ overflow-x:auto;font:14px/2 monospace;white-space:pre-wrap;
+ overflow-wrap:anywhere;min-height:60px}
+.char{display:inline-block;min-width:19px;text-align:center;
+ border-radius:4px;padding:0 2px}
+.char.done{color:#7d9bb9}
+.char.current{background:#ffbd59;color:#111;font-weight:900;
+ box-shadow:0 0 12px #ffbd5966}
+.char.future{color:#e4edf8}
+.statebox{background:#173b39;border:1px solid #287d68;
+ border-radius:10px;padding:12px;margin-top:10px}
+.statebox strong{color:#65efbc}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:9px 7px;text-align:left;border-bottom:1px solid #293d55}
+th{color:#8ecbff}
+.pill{display:inline-block;border-radius:20px;padding:4px 8px;
+ font-size:10px;font-weight:800;background:#203c58;color:#bde0ff}
+.keyword{background:#3b315d;color:#dfc9ff}
+.identifier{background:#174d44;color:#8af0c8}
+.number{background:#4a3b20;color:#ffda91}
+.operator{background:#51352e;color:#ffb69c}
+.error{background:#542c36;color:#ffabb6}
+.tokenlist{display:flex;gap:7px;flex-wrap:wrap}
+.token{padding:8px 10px;border:1px solid #35516c;
+ border-radius:8px;background:#182b41;font:12px monospace}
+.token small{display:block;color:#a5b8cf;font:10px system-ui;margin-top:4px}
+.tip{background:#1c3046;border-left:3px solid var(--orange);
+ padding:10px;border-radius:7px;font-size:12px;line-height:1.6;
+ margin-top:10px}
+footer{text-align:center;color:#7188a3;font-size:11px;padding:10px}
+@media(max-width:600px){
+ main{padding:9px}.panel{padding:11px}
+ .grid{grid-template-columns:1fr 1fr}
+ button{flex:1}
+ .state{min-width:57px;height:57px}
+ .dfa{gap:6px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>🔤 DFA + Lexical Analyzer</h1>
+<p>Watch how a finite automaton recognizes tokens character by character</p>
+</header>
+<main>
+
+<section class="panel">
+<h2>💻 1. Enter Source Code</h2>
+<textarea id="source">int age = 25;
+float marks = 89.5;
+if (age >= 18)
+    return age + 10;</textarea>
+<div class="examples">
+<button onclick="loadExample(0)">Example 1: Identifiers</button>
+<button onclick="loadExample(1)">Example 2: Numbers</button>
+<button onclick="loadExample(2)">Example 3: Operators</button>
+<button onclick="loadExample(3)">Example 4: C Program</button>
+<button onclick="loadExample(4)">Example 5: Errors</button>
+</div>
+<div class="actions">
+<button class="green" onclick="prepare()">▶ Analyze Source Code</button>
+<button class="secondary" onclick="resetAll()">↻ Reset</button>
+</div>
+<p class="muted">This teaching simulator recognizes a useful subset of C tokens. It is not a complete C compiler.</p>
+</section>
+
+<section class="panel">
+<h2>📊 2. Scanner Dashboard</h2>
+<div class="grid">
+<div class="stat"><strong id="tokenCount">0</strong><span>Tokens recognized</span></div>
+<div class="stat"><strong id="charCount">0</strong><span>Characters processed</span></div>
+</div>
+<div class="tip">The scanner reads the source code from left to right. Each token is recognized using a suitable DFA or finite-state recognition rule.</div>
+</section>
+
+<section class="panel">
+<h2>🔎 3. Select the DFA to Visualize</h2>
+<select id="dfaSelect" style="width:100%;background:#203a56;color:white"
+ onchange="showDFA()">
+<option value="id">Identifier DFA</option>
+<option value="int">Integer DFA</option>
+<option value="real">Real Number DFA</option>
+<option value="op">Relational Operator DFA</option>
+</select>
+<div id="dfaDiagram"></div>
+<div class="tip" id="dfaExplanation"></div>
+</section>
+
+<section class="panel">
+<h2>🎬 4. Character-by-Character Simulation</h2>
+<p class="muted">Press Next Character to see how the DFA changes its state.</p>
+<h3>Input currently being scanned</h3>
+<div class="codeview" id="inputView">Click Analyze Source Code to begin.</div>
+<div class="grid" style="margin-top:10px">
+<div class="stat"><span>Current character</span><strong id="currentChar" style="font-size:19px">—</strong></div>
+<div class="stat"><span>Current DFA state</span><strong id="currentState" style="font-size:19px">q0</strong></div>
+</div>
+<div class="statebox">
+<strong id="transitionTitle">Waiting for input...</strong>
+<div id="transitionText" class="muted" style="margin-top:5px">The scanner is ready.</div>
+</div>
+<div class="actions">
+<button onclick="stepChar()" id="nextCharBtn">Next Character →</button>
+<button class="secondary" onclick="finishToken()" id="nextTokenBtn">Next Token ⏭</button>
+<button class="secondary" onclick="runAll()">⚡ Run All</button>
+</div>
+</section>
+
+<section class="panel">
+<h2>📦 5. Generated Token Stream</h2>
+<p class="muted">Each recognized lexeme is classified into a token category.</p>
+<div id="tokenStream" class="tokenlist">
+<span class="muted">No tokens yet.</span>
+</div>
+</section>
+
+<section class="panel">
+<h2>📋 6. Token Table</h2>
+<div style="overflow-x:auto">
+<table>
+<thead><tr><th>Lexeme</th><th>Token Type</th><th>Recognition</th></tr></thead>
+<tbody id="tokenTable"><tr><td colspan="3" class="muted">Waiting for analysis...</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>🧠 7. What Did We Learn?</h2>
+<div class="tip">
+<b>Identifier DFA:</b> Starts with a letter or underscore, followed by letters, digits or underscores.<br><br>
+<b>Integer DFA:</b> Accepts one or more digits.<br><br>
+<b>Real Number DFA:</b> Accepts digits, a decimal point, and digits after the point.<br><br>
+<b>Operator DFA:</b> Uses lookahead to distinguish operators such as &lt;, &lt;=, &gt;, &gt;=, == and !=.
+</div>
+</section>
+<footer>Interactive Compiler Design Classroom Tool</footer>
+</main>
+
+<script>
+const examples=[
+`int age = 25;
+student_1 = age + 5;
+totalMarks = 90;`,
+`int a = 123;
+float b = 45.67;
+float c = 0.5;
+int d = 999;`,
+`a < b
+a <= b
+a > b
+a >= b
+a == b
+a != b`,
+`int age = 25;
+float marks = 89.5;
+if (age >= 18)
+    return age + 10;`,
+`int 9abc = 10;
+float price = 12.;
+x = @ + 5;`
+];
+
+const keywords=["int","float","char","double","if","else","while","for",
+"return","void","break","continue","long","short","const"];
+
+let items=[],itemIndex=0,charIndex=0,processed=0,done=false;
+
+function loadExample(i){
+ document.getElementById("source").value=examples[i];
+ prepare();
+}
+function resetAll(){
+ items=[];itemIndex=0;charIndex=0;processed=0;done=false;
+ document.getElementById("tokenStream").innerHTML='<span class="muted">No tokens yet.</span>';
+ document.getElementById("tokenTable").innerHTML='<tr><td colspan="3">Waiting for analysis...</td></tr>';
+ document.getElementById("tokenCount").textContent="0";
+ document.getElementById("charCount").textContent="0";
+ document.getElementById("inputView").textContent="Click Analyze Source Code to begin.";
+ document.getElementById("currentChar").textContent="—";
+ document.getElementById("currentState").textContent="q0";
+ document.getElementById("transitionTitle").textContent="Waiting for input...";
+ document.getElementById("transitionText").textContent="The scanner is ready.";
+ document.getElementById("nextCharBtn").disabled=true;
+ document.getElementById("nextTokenBtn").disabled=true;
+ showDFA();
+}
+function lex(source){
+ const result=[];
+ let i=0;
+ while(i<source.length){
+  const start=i,c=source[i];
+  if(/\s/.test(c)){i++;continue}
+  let type="",state="",valid=true,detail="";
+  if(/[A-Za-z_]/.test(c)){
+   i++;
+   while(i<source.length&&/[A-Za-z0-9_]/.test(source[i]))i++;
+   const word=source.slice(start,i);
+   type=keywords.includes(word)?"KEYWORD":"IDENTIFIER";
+   state="qF";detail="Identifier pattern accepted";
+  }
+  else if(/[0-9]/.test(c)){
+   i++;
+   while(i<source.length&&/[0-9]/.test(source[i]))i++;
+   if(source[i]==="."){
+    i++;
+    const decimalStart=i;
+    while(i<source.length&&/[0-9]/.test(source[i]))i++;
+    if(i===decimalStart){type="ERROR";valid=false;detail="A decimal digit is required after the dot"}
+    else{type="REAL NUMBER";state="qF";detail="Real number accepted"}
+   }else{type="INTEGER";state="qF";detail="Integer accepted"}
+  }
+  else if("=<>!".includes(c)){
+   i++;
+   if(i<source.length&&source[i]==="=")i++;
+   const op=source.slice(start,i);
+   if(["=","<",">","<=",">=","==","!="].includes(op)){
+    type=op==="="?"ASSIGNMENT OPERATOR":"RELATIONAL OPERATOR";
+    state="qF";detail="Operator accepted";
+   }else{type="ERROR";valid=false;detail="Invalid operator"}
+  }
+  else if("+-*/%".includes(c)){
+   i++;type="ARITHMETIC OPERATOR";state="qF";detail="Arithmetic operator accepted";
+  }
+  else if(";,(){}[]".includes(c)){
+   i++;type="SEPARATOR";state="qF";detail="Separator accepted";
+  }
+  else{
+   i++;type="ERROR";valid=false;detail="Unrecognized character";
+  }
+  result.push({
+   text:source.slice(start,i),type,state,valid,detail,
+   start,end:i,chars:[...source.slice(start,i)]
+  });
+ }
+ return result;
+}
+function prepare(){
+ const source=document.getElementById("source").value;
+ items=lex(source);
+ itemIndex=0;charIndex=0;processed=0;done=false;
+ document.getElementById("tokenStream").innerHTML="";
+ document.getElementById("tokenTable").innerHTML="";
+ document.getElementById("tokenCount").textContent="0";
+ document.getElementById("charCount").textContent="0";
+ document.getElementById("nextCharBtn").disabled=false;
+ document.getElementById("nextTokenBtn").disabled=false;
+ document.getElementById("transitionTitle").textContent="Scanner initialized";
+ document.getElementById("transitionText").textContent="Starting from the initial state q0.";
+ showCurrent();
+ if(!items.length)complete();
+}
+function currentItem(){return items[itemIndex]}
+function stateFor(item,n){
+ const t=item.type,c=item.chars;
+ if(t==="IDENTIFIER"||t==="KEYWORD")return n===0?"q0":"q1";
+ if(t==="INTEGER")return n===0?"q0":"q1";
+ if(t==="REAL NUMBER"){
+  if(n===0)return "q0";
+  if(c[n]===".")return "q2";
+  if(c.slice(0,n+1).includes("."))return "q3";
+  return "q1";
+ }
+ if(t.includes("OPERATOR")){
+  if(n===0)return "q0";
+  return "q1";
+ }
+ return n===0?"q0":"q1";
+}
+function showCurrent(){
+ if(done||!currentItem())return;
+ const it=currentItem();
+ const before=it.text.slice(0,charIndex);
+ const current=it.text[charIndex]||"";
+ const after=it.text.slice(charIndex+1);
+ const rest=items.slice(itemIndex+1).map(x=>x.text).join(" ");
+ document.getElementById("inputView").innerHTML=
+  `<span class="char done">${escapeHTML(before)}</span>`+
+  `<span class="char current">${escapeHTML(current)}</span>`+
+  `<span class="char future">${escapeHTML(after)}</span>`+
+  (rest?` <span style="color:#617b98"> ${escapeHTML(rest)}</span>`:"");
+ document.getElementById("currentChar").textContent=current===" "?"SPACE":current||"—";
+ document.getElementById("currentState").textContent=charIndex===0?"q0":stateFor(it,charIndex);
+}
+function stepChar(){
+ if(done)return;
+ const it=currentItem();
+ if(!it){complete();return}
+ const ch=it.chars[charIndex];
+ const oldState=charIndex===0?"q0":stateFor(it,charIndex);
+ const newState=stateFor(it,charIndex+1);
+ document.getElementById("transitionTitle").textContent=
+  `Transition: ${oldState} → ${newState}`;
+ document.getElementById("transitionText").textContent=
+  `Read '${ch}'. The DFA moves to ${newState}. ${charIndex===it.chars.length-1?"The lexeme has ended.":"Continue reading the next character."}`;
+ charIndex++;processed++;
+ document.getElementById("charCount").textContent=processed;
+ if(charIndex>=it.chars.length){
+  recognize(it);
+  itemIndex++;charIndex=0;
+  if(itemIndex>=items.length){complete();return}
+ }
+ showCurrent();
+}
+function recognize(it){
+ const stream=document.getElementById("tokenStream");
+ if(stream.querySelector(".muted"))stream.innerHTML="";
+ const span=document.createElement("span");
+ span.className="token";
+ const cls=it.type==="KEYWORD"?"keyword":
+  it.type==="IDENTIFIER"?"identifier":
+  ["INTEGER","REAL NUMBER"].includes(it.type)?"number":
+  it.type==="ERROR"?"error":"operator";
+ span.innerHTML=`<span class="pill ${cls}">${escapeHTML(it.type)}</span><br>${escapeHTML(it.text)}`;
+ stream.appendChild(span);
+ const tr=document.createElement("tr");
+ tr.innerHTML=`<td>${escapeHTML(it.text)}</td><td>${escapeHTML(it.type)}</td><td>${it.valid?"✅ Accepted":"❌ Rejected"}</td>`;
+ document.getElementById("tokenTable").appendChild(tr);
+ document.getElementById("tokenCount").textContent=
+  document.getElementById("tokenTable").children.length;
+ document.getElementById("transitionTitle").textContent=
+  it.valid?"✅ Token accepted":"❌ Invalid token";
+ document.getElementById("transitionText").textContent=
+  `${it.text} → ${it.type}. ${it.detail}`;
+}
+function finishToken(){
+ if(done)return;
+ while(!done&&currentItem()){
+  stepChar();
+  if(charIndex===0)break;
+ }
+}
+function runAll(){
+ while(!done)stepChar();
+}
+function complete(){
+ done=true;
+ document.getElementById("nextCharBtn").disabled=true;
+ document.getElementById("nextTokenBtn").disabled=true;
+ document.getElementById("inputView").textContent="✅ End of source code";
+ document.getElementById("currentChar").textContent="EOF";
+ document.getElementById("currentState").textContent="qF";
+ document.getElementById("transitionTitle").textContent="🎉 Scanning completed";
+ document.getElementById("transitionText").textContent=
+  "The complete source input has been scanned and the token stream has been generated.";
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+const diagrams={
+ id:{
+  title:"Identifier DFA",
+  nodes:["q0","q1"],
+  edges:[["q0","Letter / _","q1"],["q1","Letter / Digit / _","q1"]],
+  accept:"q1",
+  explain:"Start at q0. The first character must be a letter or underscore. After that, letters, digits and underscores are allowed. q1 is an accepting state."
+ },
+ int:{
+  title:"Integer DFA",
+  nodes:["q0","q1"],
+  edges:[["q0","Digit","q1"],["q1","Digit","q1"]],
+  accept:"q1",
+  explain:"A digit takes the DFA from q0 to q1. More digits keep it in q1. q1 is accepting. Examples: 7, 25, 1234."
+ },
+ real:{
+  title:"Real Number DFA",
+  nodes:["q0","q1","q2","q3"],
+  edges:[["q0","Digit","q1"],["q1","Digit","q1"],["q1",".","q2"],["q2","Digit","q3"],["q3","Digit","q3"]],
+  accept:"q3",
+  explain:"First read one or more digits, then a decimal point, then at least one digit. q3 is accepting. Example: 45.67. A number like 12. is rejected by this pattern."
+ },
+ op:{
+  title:"Relational Operator DFA",
+  nodes:["q0","q1","q2"],
+  edges:[["q0","<, >, =, !","q1"],["q1","=","q2"]],
+  accept:"q1 / q2",
+  explain:"The first character may be <, >, = or !. A second '=' creates <=, >=, == or !=. A single '=' is an assignment operator; < and > are also valid relational operators. A lone ! is rejected."
+ }
+};
+function showDFA(){
+ const d=diagrams[document.getElementById("dfaSelect").value];
+ let html=`<h3>${d.title}</h3><div class="dfa">`;
+ d.nodes.forEach((n,i)=>{
+  html+=`<div class="state ${n===d.accept||d.accept.includes(n)?'accept':''}">
+   ${n}<small>${n===d.accept||d.accept.includes(n)?"ACCEPT":i===0?"START":"STATE"}</small></div>`;
+  if(i<d.nodes.length-1)html+=`<div class="edge"><b>→</b>${d.edges[i][1]}</div>`;
+ });
+ html+=`</div><div class="dfa-note">Simplified state diagram • Double border = accepting state</div>`;
+ document.getElementById("dfaDiagram").innerHTML=html;
+ document.getElementById("dfaExplanation").textContent=d.explain;
+}
+showDFA();resetAll();
+</script>
+</body>
+</html>
