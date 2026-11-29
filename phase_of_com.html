@@ -1,0 +1,791 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compiler Phases Quiz</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 15px;
+    font-family: Arial, sans-serif;
+    background: #0b1220;
+    color: white;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 20px 5px;
+}
+
+header h1 {
+    font-size: clamp(25px, 5vw, 36px);
+    color: #66e3c4;
+}
+
+header p {
+    color: #aabbd0;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.stat {
+    background: #172438;
+    padding: 13px 5px;
+    text-align: center;
+    border-radius: 12px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 22px;
+    color: #66e3c4;
+}
+
+.stat span {
+    font-size: 12px;
+    color: #aabbd0;
+}
+
+.card {
+    background: #142136;
+    padding: 22px;
+    border-radius: 18px;
+    border: 1px solid #30435e;
+}
+
+.top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: #aabbd0;
+    font-size: 14px;
+}
+
+.topic {
+    background: #263c57;
+    color: #66e3c4;
+    padding: 6px 10px;
+    border-radius: 20px;
+}
+
+.progress {
+    height: 9px;
+    background: #30435e;
+    border-radius: 20px;
+    margin: 20px 0;
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: #66e3c4;
+    transition: .3s;
+}
+
+.question {
+    font-size: 21px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+}
+
+.options {
+    display: grid;
+    gap: 12px;
+}
+
+.option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 14px;
+    background: #20314a;
+    color: white;
+    border: 2px solid #30435e;
+    border-radius: 12px;
+    text-align: left;
+    font-size: 16px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.option:hover:not(:disabled) {
+    border-color: #66e3c4;
+    transform: translateY(-2px);
+}
+
+.option:disabled {
+    cursor: default;
+    opacity: 1;
+}
+
+.letter {
+    min-width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    background: #354c69;
+    border-radius: 8px;
+    font-weight: bold;
+}
+
+.correct {
+    background: #124532;
+    border-color: #2ecc91;
+}
+
+.wrong {
+    background: #54252e;
+    border-color: #ff7272;
+}
+
+.feedback {
+    display: none;
+    margin-top: 18px;
+    padding: 15px;
+    background: #20314a;
+    border-radius: 12px;
+    line-height: 1.6;
+}
+
+.feedback.show {
+    display: block;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+button {
+    font-family: inherit;
+}
+
+.btn {
+    padding: 13px 18px;
+    border: none;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.primary {
+    flex: 1;
+    background: #66e3c4;
+    color: #09251f;
+}
+
+.secondary {
+    background: #354963;
+    color: white;
+}
+
+.btn:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.result {
+    display: none;
+    text-align: center;
+}
+
+.result.show {
+    display: block;
+}
+
+.score {
+    font-size: 45px;
+    color: #66e3c4;
+    margin: 20px;
+}
+
+.review {
+    text-align: left;
+    margin-top: 25px;
+}
+
+.review-item {
+    background: #20314a;
+    padding: 13px;
+    margin: 10px 0;
+    border-radius: 10px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    color: #91a4bd;
+    margin: 20px 0;
+    font-size: 13px;
+}
+
+@media(max-width:480px) {
+    body {
+        padding: 9px;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .question {
+        font-size: 18px;
+    }
+
+    .option {
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    .actions {
+        position: sticky;
+        bottom: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>⚙️ Compiler Phases Quiz</h1>
+    <p>Test your compiler design knowledge!</p>
+</header>
+
+<div class="stats">
+    <div class="stat">
+        <strong>15</strong>
+        <span>Total Questions</span>
+    </div>
+
+    <div class="stat">
+        <strong id="attempted">0</strong>
+        <span>Attempted</span>
+    </div>
+
+    <div class="stat">
+        <strong id="score">0</strong>
+        <span>Correct</span>
+    </div>
+</div>
+
+<div class="card" id="quizCard">
+
+    <div class="top">
+        <span id="qNumber">Question 1 of 15</span>
+        <span class="topic" id="topic">Lexical Analysis</span>
+    </div>
+
+    <div class="progress">
+        <div class="progress-bar" id="progress"></div>
+    </div>
+
+    <h2 class="question" id="question"></h2>
+
+    <div class="options" id="options"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="actions">
+        <button class="btn secondary" onclick="restart()">
+            ↻ Restart
+        </button>
+
+        <button class="btn primary" id="nextBtn"
+                onclick="nextQuestion()" disabled>
+            Next →
+        </button>
+    </div>
+
+</div>
+
+<div class="card result" id="resultCard">
+
+    <h2>🎉 Quiz Completed!</h2>
+
+    <div class="score" id="finalScore">0/15</div>
+
+    <h2 id="resultTitle"></h2>
+
+    <p id="resultMessage"></p>
+
+    <button class="btn primary" onclick="restart()">
+        Try Again ↻
+    </button>
+
+    <div class="review" id="review"></div>
+
+</div>
+
+<footer>
+    Learn • Practice • Improve 🚀
+</footer>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+topic:"Lexical Analysis",
+q:"What is the main task of the lexical analyzer?",
+o:[
+"Check meaning of statements",
+"Convert characters into tokens",
+"Generate machine instructions",
+"Optimize loops"
+],
+a:1,
+e:"Lexical analyzer converts the source-code character stream into tokens such as keywords, identifiers, operators and constants."
+},
+
+{
+topic:"Tokens",
+q:"In the statement int total = 25;, what is total?",
+o:[
+"Keyword",
+"Constant",
+"Identifier",
+"Operator"
+],
+a:2,
+e:"total is an identifier because it is the name of a variable."
+},
+
+{
+topic:"Syntax Analysis",
+q:"Which phase checks the grammar rules of a programming language?",
+o:[
+"Syntax Analysis",
+"Code Optimization",
+"Lexical Analysis",
+"Target Code Generation"
+],
+a:0,
+e:"Syntax analysis, also called parsing, checks whether tokens follow the grammar rules."
+},
+
+{
+topic:"Syntax Error",
+q:"Which of the following is primarily a syntax error in C?",
+o:[
+"Using an undeclared variable",
+"Adding incompatible data types",
+"Missing a required semicolon",
+"Dividing by zero at runtime"
+],
+a:2,
+e:"Missing a required semicolon violates the grammar of C."
+},
+
+{
+topic:"Semantic Analysis",
+q:"Consider: int n = \"hello\";. Which phase detects the incompatible assignment types?",
+o:[
+"Lexical Analysis",
+"Semantic Analysis",
+"Code Optimization",
+"Loader"
+],
+a:1,
+e:"Semantic analysis checks type compatibility. Assigning a string to an integer is a semantic error."
+},
+
+{
+topic:"Symbol Table",
+q:"What information is generally stored in a symbol table?",
+o:[
+"Only machine-code bytes",
+"Variable names, types and scope",
+"Only comments",
+"Only runtime input values"
+],
+a:1,
+e:"Symbol tables maintain information about identifiers, including their names, types, scope and sometimes storage details."
+},
+
+{
+topic:"Intermediate Code",
+q:"Why does a compiler generate intermediate representation (IR)?",
+o:[
+"To remove parsing",
+"To provide a machine-independent representation",
+"To execute the program immediately",
+"To convert comments into tokens"
+],
+a:1,
+e:"IR separates source-language processing from target-machine code generation and makes optimization easier."
+},
+
+{
+topic:"Three Address Code",
+q:"Which is a valid example of a simple three-address-code instruction?",
+o:[
+"t1 = a + b",
+"a + b + c + d",
+"int a, b, c;",
+"while (a < b)"
+],
+a:0,
+e:"Three-address code uses simple instructions, typically with at most one operator on the right side."
+},
+
+{
+topic:"Optimization",
+q:"What is constant folding?",
+o:[
+"Replacing variables with memory addresses",
+"Evaluating constant expressions during compilation",
+"Removing all loops",
+"Converting integers into strings"
+],
+a:1,
+e:"For example, 6 * 7 can be evaluated as 42 during compilation itself."
+},
+
+{
+topic:"Optimization",
+q:"Which optimization removes unused computations that have no required side effects?",
+o:[
+"Dead Code Elimination",
+"Lexical Analysis",
+"Syntax Analysis",
+"Parsing"
+],
+a:0,
+e:"Dead code elimination removes instructions that cannot affect the program's observable output."
+},
+
+{
+topic:"Optimization",
+q:"Common subexpression elimination aims to:",
+o:[
+"Recalculate every expression",
+"Reuse previously computed expressions when safe",
+"Remove all variables",
+"Convert source code into tokens"
+],
+a:1,
+e:"If an expression has already been calculated and its operands have not changed, its previous result can be reused."
+},
+
+{
+topic:"Target Code Generation",
+q:"What is a responsibility of the target code generator?",
+o:[
+"Recognizing keywords",
+"Checking source grammar",
+"Selecting machine instructions and registers",
+"Writing comments"
+],
+a:2,
+e:"The code generator converts intermediate code into target instructions and handles register allocation."
+},
+
+{
+topic:"Error Handling",
+q:"Which statement about compiler errors is correct?",
+o:[
+"All errors are detected during lexical analysis",
+"Different phases detect different types of errors",
+"Symbol tables detect every runtime error",
+"Optimization always fixes syntax errors"
+],
+a:1,
+e:"Lexical, syntax and semantic errors are detected at different stages of compilation."
+},
+
+{
+topic:"Compiler Structure",
+q:"Which two components support different compiler phases?",
+o:[
+"Symbol Table and Error Handler",
+"Keyboard and Monitor",
+"Loader and Printer",
+"Mouse and Linker"
+],
+a:0,
+e:"The symbol table stores identifier information, while error handling supports diagnostics across compiler phases."
+},
+
+{
+topic:"Phase Order",
+q:"Which is the correct sequence of traditional compiler phases?",
+o:[
+"Syntax → Lexical → Semantic → Code Generation → Optimization → IR",
+"Lexical → Syntax → Semantic → IR Generation → Optimization → Target Code Generation",
+"Semantic → Lexical → Optimization → Syntax → Target Code Generation → IR",
+"Lexical → Optimization → Loader → Syntax → Semantic → Linking"
+],
+a:1,
+e:"The traditional sequence is Lexical, Syntax, Semantic, Intermediate Code Generation, Code Optimization and Target Code Generation."
+}
+
+];
+
+let current = 0;
+let score = 0;
+let attempted = 0;
+let locked = false;
+let userAnswers = [];
+
+function loadQuestion() {
+
+    locked = false;
+
+    const q = questions[current];
+
+    document.getElementById("qNumber").innerText =
+        `Question ${current+1} of ${questions.length}`;
+
+    document.getElementById("topic").innerText = q.topic;
+    document.getElementById("question").innerText = q.q;
+
+    document.getElementById("progress").style.width =
+        (current / questions.length * 100) + "%";
+
+    const options = document.getElementById("options");
+    options.innerHTML = "";
+
+    q.o.forEach((option, i) => {
+
+        const btn = document.createElement("button");
+
+        btn.className = "option";
+
+        const letter = document.createElement("span");
+        letter.className = "letter";
+        letter.innerText = String.fromCharCode(65+i);
+
+        const label = document.createElement("span");
+        label.innerText = option;
+
+        btn.append(letter, label);
+
+        btn.onclick = () => checkAnswer(i);
+
+        options.appendChild(btn);
+
+    });
+
+    document.getElementById("feedback").className = "feedback";
+    document.getElementById("feedback").innerHTML = "";
+
+    document.getElementById("nextBtn").disabled = true;
+
+    document.getElementById("nextBtn").innerText =
+        current === questions.length-1
+        ? "See Results →"
+        : "Next →";
+
+    updateStats();
+}
+
+function checkAnswer(selected) {
+
+    if(locked) return;
+
+    locked = true;
+    attempted++;
+
+    const q = questions[current];
+
+    const correct = selected === q.a;
+
+    if(correct) score++;
+
+    userAnswers[current] = selected;
+
+    const buttons =
+        document.querySelectorAll(".option");
+
+    buttons.forEach((btn, i) => {
+
+        btn.disabled = true;
+
+        if(i === q.a) {
+            btn.classList.add("correct");
+        }
+
+        else if(i === selected) {
+            btn.classList.add("wrong");
+        }
+
+    });
+
+    const feedback = document.getElementById("feedback");
+
+    feedback.className = "feedback show";
+
+    feedback.innerHTML = `
+        <strong>
+        ${correct ? "✅ Correct Answer!" : "❌ Incorrect Answer!"}
+        </strong>
+        <p>${q.e}</p>
+    `;
+
+    document.getElementById("nextBtn").disabled = false;
+
+    document.getElementById("progress").style.width =
+        ((current+1) / questions.length * 100) + "%";
+
+    updateStats();
+
+}
+
+function updateStats() {
+
+    document.getElementById("attempted").innerText =
+        attempted;
+
+    document.getElementById("score").innerText =
+        score;
+
+}
+
+function nextQuestion() {
+
+    if(!locked) return;
+
+    if(current < questions.length-1) {
+
+        current++;
+        loadQuestion();
+
+        window.scrollTo({
+            top:0,
+            behavior:"smooth"
+        });
+
+    }
+
+    else {
+
+        showResult();
+
+    }
+
+}
+
+function showResult() {
+
+    document.getElementById("quizCard").style.display = "none";
+
+    const result = document.getElementById("resultCard");
+
+    result.classList.add("show");
+
+    document.getElementById("finalScore").innerText =
+        score + "/" + questions.length;
+
+    const percentage =
+        Math.round(score/questions.length*100);
+
+    let message = "";
+
+    if(percentage >= 80) {
+        message = "🏆 Excellent! You understand compiler phases very well.";
+    }
+    else if(percentage >= 60) {
+        message = "👏 Good job! Keep practising.";
+    }
+    else {
+        message = "💪 Keep learning! Revise the compiler phases and try again.";
+    }
+
+    document.getElementById("resultTitle").innerText =
+        percentage + "% Score";
+
+    document.getElementById("resultMessage").innerText =
+        message;
+
+    let reviewHTML = "<h3>📚 Answer Review</h3>";
+
+    questions.forEach((q,i) => {
+
+        const correct = userAnswers[i] === q.a;
+
+        reviewHTML += `
+        <div class="review-item">
+
+            <strong>
+            ${i+1}. ${q.q}
+            </strong>
+
+            <p>
+            ${correct ? "✅" : "❌"}
+            Your answer: ${q.o[userAnswers[i]]}
+            </p>
+
+            <p>
+            Correct answer: ${q.o[q.a]}
+            </p>
+
+            <small>${q.e}</small>
+
+        </div>
+        `;
+
+    });
+
+    document.getElementById("review").innerHTML =
+        reviewHTML;
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+function restart() {
+
+    current = 0;
+    score = 0;
+    attempted = 0;
+    locked = false;
+    userAnswers = [];
+
+    document.getElementById("quizCard").style.display = "block";
+
+    document.getElementById("resultCard").classList.remove("show");
+
+    loadQuestion();
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+
+}
+
+loadQuestion();
+
+</script>
+
+</body>
+</html>
