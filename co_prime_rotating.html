@@ -1,0 +1,496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coprime Rotating Wheels</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #172033;
+}
+
+.container {
+  max-width: 850px;
+  margin: auto;
+}
+
+h1 {
+  text-align: center;
+  font-size: 25px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.controls, .panel {
+  background: white;
+  padding: 17px;
+  border-radius: 14px;
+  margin: 15px 0;
+  box-shadow: 0 3px 12px #0000000c;
+}
+
+.inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 17px;
+}
+
+.wheels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.wheel-card {
+  background: white;
+  padding: 12px 5px;
+  border-radius: 14px;
+  text-align: center;
+}
+
+canvas {
+  width: 100%;
+  max-width: 320px;
+  height: auto;
+}
+
+.position {
+  font-size: 23px;
+  font-weight: bold;
+  margin: 5px;
+}
+
+.blue { color: #2563eb; }
+.orange { color: #ea580c; }
+
+button {
+  border: none;
+  border-radius: 9px;
+  padding: 12px 16px;
+  margin: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  background: #2563eb;
+  color: white;
+}
+
+button.secondary {
+  background: #475569;
+}
+
+button.reset {
+  background: #dc2626;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+
+.stat {
+  background: #eff6ff;
+  padding: 13px 5px;
+  border-radius: 10px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 23px;
+  color: #2563eb;
+}
+
+.stat small {
+  color: #64748b;
+}
+
+.message {
+  background: #ecfdf5;
+  color: #047857;
+  padding: 14px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.explanation {
+  line-height: 1.8;
+  color: #475569;
+}
+
+@media(max-width:480px) {
+  body { padding: 8px; }
+  h1 { font-size: 21px; }
+  .wheels { gap: 5px; }
+  .wheel-card { padding: 8px 2px; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .stat strong { font-size: 19px; }
+  button { padding: 11px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🔄 Coprime Rotating Wheels</h1>
+<p class="subtitle">
+Understand GCD and LCM through rotating wheels
+</p>
+
+<div class="controls">
+  <h3>Configure Wheels</h3>
+
+  <div class="inputs">
+    <div>
+      <label>Wheel A positions</label>
+      <input id="aInput" type="number"
+             min="2" max="20" value="8">
+    </div>
+
+    <div>
+      <label>Wheel B positions</label>
+      <input id="bInput" type="number"
+             min="2" max="20" value="15">
+    </div>
+  </div>
+
+  <p>Animation speed</p>
+  <input id="speed" type="range"
+         min="100" max="1200" value="500">
+</div>
+
+<div class="wheels">
+
+  <div class="wheel-card">
+    <h3 class="blue">Wheel A</h3>
+    <canvas id="wheelA" width="320" height="320"></canvas>
+    <div class="position blue" id="posA">0</div>
+    <small>Current position</small>
+  </div>
+
+  <div class="wheel-card">
+    <h3 class="orange">Wheel B</h3>
+    <canvas id="wheelB" width="320" height="320"></canvas>
+    <div class="position orange" id="posB">0</div>
+    <small>Current position</small>
+  </div>
+
+</div>
+
+<div class="panel">
+  <div class="stats">
+    <div class="stat">
+      <strong id="step">0</strong>
+      <small>Total steps</small>
+    </div>
+
+    <div class="stat">
+      <strong id="gcd">1</strong>
+      <small>GCD</small>
+    </div>
+
+    <div class="stat">
+      <strong id="lcm">120</strong>
+      <small>LCM</small>
+    </div>
+  </div>
+
+  <div class="actions" style="margin-top:15px">
+    <button id="playBtn">▶ Play</button>
+    <button class="secondary" id="nextBtn">
+      Next Step →
+    </button>
+    <button class="reset" id="resetBtn">
+      ↺ Reset
+    </button>
+  </div>
+
+  <div class="message" id="message">
+    Both wheels are at position zero.
+  </div>
+</div>
+
+<div class="panel explanation">
+  <h3>🧠 What is happening?</h3>
+  <p id="explanation">
+    Both wheels start at zero. Every step moves both wheels
+    forward by one position.
+  </p>
+
+  <p>
+    Wheel A repeats after A steps. Wheel B repeats after B
+    steps. They return to zero together after their LCM.
+  </p>
+
+  <h3>Mathematical connection</h3>
+  <p id="formula">
+    LCM(8,15) = 120
+  </p>
+
+  <p id="coprime">
+    Since GCD = 1, these numbers are coprime.
+  </p>
+</div>
+
+</div>
+
+<script>
+const canvasA = document.getElementById("wheelA");
+const canvasB = document.getElementById("wheelB");
+
+const ctxA = canvasA.getContext("2d");
+const ctxB = canvasB.getContext("2d");
+
+let A = 8;
+let B = 15;
+let step = 0;
+let timer = null;
+
+function gcd(a,b) {
+  return b === 0 ? a : gcd(b,a%b);
+}
+
+function lcm(a,b) {
+  return (a*b)/gcd(a,b);
+}
+
+function drawWheel(ctx, count, position, color) {
+
+  const cx = 160;
+  const cy = 160;
+  const radius = 110;
+
+  ctx.clearRect(0,0,320,320);
+
+  // Outer circle
+  ctx.beginPath();
+  ctx.arc(cx,cy,radius,0,Math.PI*2);
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Draw positions
+  for(let i=0;i<count;i++) {
+
+    const angle = -Math.PI/2 +
+                  (i/count)*Math.PI*2;
+
+    const x = cx + radius*Math.cos(angle);
+    const y = cy + radius*Math.sin(angle);
+
+    const active = i === position;
+
+    // Position marker
+    ctx.beginPath();
+    ctx.arc(x,y,active?15:10,0,Math.PI*2);
+
+    ctx.fillStyle = active ? color : "#cbd5e1";
+    ctx.fill();
+
+    // Number
+    const tx = cx + (radius+25)*Math.cos(angle);
+    const ty = cy + (radius+25)*Math.sin(angle);
+
+    ctx.fillStyle = "#172033";
+    ctx.font = "bold 13px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.fillText(i,tx,ty);
+  }
+
+  // Center hub
+  ctx.beginPath();
+  ctx.arc(cx,cy,7,0,Math.PI*2);
+  ctx.fillStyle = "#334155";
+  ctx.fill();
+
+  // Rotating pointer
+  const angle = -Math.PI/2 +
+                (position/count)*Math.PI*2;
+
+  ctx.beginPath();
+  ctx.moveTo(cx,cy);
+  ctx.lineTo(
+    cx + 78*Math.cos(angle),
+    cy + 78*Math.sin(angle)
+  );
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 5;
+  ctx.lineCap = "round";
+  ctx.stroke();
+}
+
+function update() {
+
+  const pA = step % A;
+  const pB = step % B;
+
+  drawWheel(ctxA,A,pA,"#2563eb");
+  drawWheel(ctxB,B,pB,"#ea580c");
+
+  document.getElementById("posA").textContent = pA;
+  document.getElementById("posB").textContent = pB;
+
+  document.getElementById("step").textContent = step;
+
+  const g = gcd(A,B);
+  const L = lcm(A,B);
+
+  document.getElementById("gcd").textContent = g;
+  document.getElementById("lcm").textContent = L;
+
+  document.getElementById("formula").textContent =
+    `LCM(${A}, ${B}) = ${L}`;
+
+  document.getElementById("coprime").textContent =
+    g === 1
+    ? `GCD(${A}, ${B}) = 1. The numbers are COPRIME!`
+    : `GCD(${A}, ${B}) = ${g}. The numbers are NOT coprime.`;
+
+  const message = document.getElementById("message");
+  const explanation = document.getElementById("explanation");
+
+  if(step === 0) {
+    message.textContent = "Both wheels are at position zero.";
+  }
+  else if(step === L) {
+    message.textContent =
+      `🎉 Both wheels returned to zero after ${L} steps!`;
+
+    explanation.textContent =
+      "The two cycles have synchronized again.";
+    stop();
+  }
+  else if(pA === 0 || pB === 0) {
+    message.textContent =
+      pA === 0
+      ? `Wheel A completed a cycle at step ${step}.`
+      : `Wheel B completed a cycle at step ${step}.`;
+  }
+  else {
+    message.textContent =
+      `Wheel A is at ${pA}; Wheel B is at ${pB}.`;
+  }
+
+  if(step < L) {
+    explanation.textContent =
+      `After ${step} steps, Wheel A is at ${pA} and ` +
+      `Wheel B is at ${pB}.`;
+  }
+}
+
+function next() {
+  if(step < lcm(A,B)) {
+    step++;
+    update();
+  }
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  document.getElementById("playBtn").textContent = "▶ Play";
+}
+
+function play() {
+
+  if(timer) {
+    stop();
+    return;
+  }
+
+  if(step >= lcm(A,B)) {
+    step = 0;
+    update();
+  }
+
+  document.getElementById("playBtn").textContent = "⏸ Pause";
+
+  timer = setInterval(() => {
+    next();
+    if(step >= lcm(A,B)) stop();
+  }, Number(document.getElementById("speed").value));
+}
+
+function reset() {
+  stop();
+  step = 0;
+  update();
+}
+
+function configure() {
+
+  stop();
+
+  const x = Number(document.getElementById("aInput").value);
+  const y = Number(document.getElementById("bInput").value);
+
+  if(!Number.isInteger(x) || !Number.isInteger(y) ||
+     x < 2 || x > 20 || y < 2 || y > 20) {
+
+    alert("Enter two whole numbers between 2 and 20.");
+    document.getElementById("aInput").value = A;
+    document.getElementById("bInput").value = B;
+    return;
+  }
+
+  A = x;
+  B = y;
+  step = 0;
+  update();
+}
+
+document.getElementById("playBtn").onclick = play;
+document.getElementById("nextBtn").onclick = next;
+document.getElementById("resetBtn").onclick = reset;
+
+document.getElementById("aInput").onchange = configure;
+document.getElementById("bInput").onchange = configure;
+
+update();
+</script>
+
+</body>
+</html>
