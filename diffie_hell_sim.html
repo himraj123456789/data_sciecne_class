@@ -1,0 +1,809 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diffie-Hellman Key Exchange Simulator</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #0b1020;
+    --panel: #151d32;
+    --panel2: #1d2942;
+    --blue: #48a9ff;
+    --green: #36dfa0;
+    --purple: #bd8cff;
+    --red: #ff647c;
+    --text: #f3f6ff;
+    --muted: #9baac5;
+}
+
+body {
+    font-family: system-ui, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+}
+
+.container {
+    max-width: 1050px;
+    margin: auto;
+}
+
+header {
+    text-align: center;
+    padding: 20px 0 25px;
+}
+
+header h1 {
+    font-size: clamp(25px, 5vw, 38px);
+    margin-bottom: 8px;
+}
+
+header p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.highlight {
+    color: var(--green);
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid #293753;
+    border-radius: 17px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.card h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.public-params {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.field label {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    background: #0c1529;
+    border: 1px solid #354766;
+    border-radius: 10px;
+    padding: 12px;
+    color: white;
+    font-size: 17px;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--blue);
+}
+
+.people {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.person {
+    background: var(--panel2);
+    border-radius: 14px;
+    padding: 15px;
+    text-align: center;
+    border: 1px solid #344361;
+}
+
+.person .emoji {
+    font-size: 38px;
+    margin-bottom: 5px;
+}
+
+.person h3 {
+    margin-bottom: 5px;
+}
+
+.alice h3 { color: var(--blue); }
+.bob h3 { color: var(--green); }
+
+.person small {
+    color: var(--muted);
+}
+
+.secret {
+    color: var(--purple);
+    font-size: 23px;
+    font-weight: 800;
+    margin-top: 10px;
+}
+
+.public {
+    color: var(--green);
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+.network {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.packet {
+    padding: 12px;
+    background: #0b1727;
+    border: 1px dashed #50637f;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.packet b {
+    display: block;
+    color: var(--green);
+    font-size: 20px;
+    margin-top: 5px;
+}
+
+.hacker {
+    border: 1px solid #71384c;
+    background: #291626;
+}
+
+.hacker h2 {
+    color: var(--red);
+}
+
+.hacker-data {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.hacker-data span {
+    background: #451e31;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+}
+
+.progress-track {
+    height: 7px;
+    background: #293753;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 12px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    width: 0%;
+    transition: width .4s;
+}
+
+.step-label {
+    color: var(--green);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.step-title {
+    font-size: 23px;
+    margin: 9px 0;
+}
+
+.explanation {
+    color: #c2cce0;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.formula {
+    background: #09172b;
+    border: 1px solid #304568;
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+.formula .equation {
+    color: var(--purple);
+    font-size: clamp(17px, 4vw, 23px);
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.result {
+    color: var(--green);
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+button {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 10px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    transition: .2s;
+}
+
+button:active {
+    transform: scale(.96);
+}
+
+.primary {
+    background: var(--blue);
+    color: #071322;
+}
+
+.secondary {
+    background: #293753;
+    color: white;
+}
+
+.play {
+    background: var(--green);
+    color: #071b16;
+}
+
+button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.math-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.math-box {
+    background: #0c1729;
+    border-radius: 10px;
+    padding: 13px;
+    overflow-wrap: anywhere;
+}
+
+.math-box small {
+    color: var(--muted);
+}
+
+.math-box strong {
+    display: block;
+    font-size: 20px;
+    margin-top: 7px;
+}
+
+.success {
+    color: var(--green);
+}
+
+.warning {
+    color: var(--red);
+}
+
+@media(max-width: 500px) {
+    body { padding: 10px; }
+    .card { padding: 14px; }
+    .controls { flex-wrap: wrap; }
+    .controls button { min-width: 42%; }
+    .step-title { font-size: 20px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>🔐 Diffie-Hellman</h1>
+    <p>Interactive Key Exchange Laboratory</p>
+    <p class="highlight">Create a shared secret without sending it!</p>
+</header>
+
+<!-- PARAMETERS -->
+
+<div class="card">
+    <h2>⚙️ Step 0: Choose Public Parameters</h2>
+
+    <div class="public-params">
+
+        <div class="field">
+            <label>Prime number (p)</label>
+            <input type="number" id="p" value="23" min="3">
+        </div>
+
+        <div class="field">
+            <label>Generator (g)</label>
+            <input type="number" id="g" value="5" min="2">
+        </div>
+
+        <div class="field">
+            <label>Alice's private key (a)</label>
+            <input type="number" id="a" value="6" min="1">
+        </div>
+
+        <div class="field">
+            <label>Bob's private key (b)</label>
+            <input type="number" id="b" value="15" min="1">
+        </div>
+
+    </div>
+
+    <button class="primary" style="width:100%;margin-top:15px"
+        onclick="initialize()">Generate Simulation ↻</button>
+    <p id="error" class="warning" style="margin-top:10px"></p>
+</div>
+
+<!-- PARTICIPANTS -->
+
+<div class="card">
+    <h2>👥 Participants</h2>
+
+    <div class="people">
+
+        <div class="person alice">
+            <div class="emoji">👩‍💻</div>
+            <h3>Alice</h3>
+            <small>Sender / Receiver</small>
+
+            <div class="secret" id="alicePrivate">a = 6</div>
+            <small>Private key 🔒</small>
+
+            <div class="public" id="alicePublic">A = ?</div>
+            <small>Public key 🌐</small>
+        </div>
+
+        <div class="person bob">
+            <div class="emoji">👨‍💻</div>
+            <h3>Bob</h3>
+            <small>Sender / Receiver</small>
+
+            <div class="secret" id="bobPrivate">b = 15</div>
+            <small>Private key 🔒</small>
+
+            <div class="public" id="bobPublic">B = ?</div>
+            <small>Public key 🌐</small>
+        </div>
+
+    </div>
+
+    <div class="network">
+        <div class="packet">
+            Alice → Bob
+            <b id="packetA">Not sent</b>
+        </div>
+        <div class="packet">
+            Bob → Alice
+            <b id="packetB">Not sent</b>
+        </div>
+    </div>
+</div>
+
+<!-- HACKER -->
+
+<div class="card hacker">
+    <h2>🕵️ Eve - Hacker's View</h2>
+    <p class="explanation" style="margin-bottom:12px">
+        Eve is listening to the public communication channel.
+        She can see exchanged values, but cannot directly see
+        Alice's or Bob's private keys.
+    </p>
+
+    <div class="hacker-data" id="hackerData">
+        <span>p = 23</span>
+        <span>g = 5</span>
+        <span>A = ?</span>
+        <span>B = ?</span>
+    </div>
+
+    <p style="margin-top:12px;color:#ff9aaa;font-size:13px">
+        🔒 Private keys are never transmitted.
+    </p>
+</div>
+
+<!-- STEP SIMULATOR -->
+
+<div class="card">
+
+    <div class="step-label" id="stepLabel">STEP 1 OF 7</div>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <h2 class="step-title" id="stepTitle">
+        Public Parameters
+    </h2>
+
+    <p class="explanation" id="description"></p>
+
+    <div class="formula" id="formula"></div>
+
+    <div class="controls">
+        <button class="secondary" id="prev" onclick="previousStep()">
+            ← Previous
+        </button>
+
+        <button class="play" id="auto" onclick="toggleAuto()">
+            ▶ Auto Play
+        </button>
+
+        <button class="primary" id="next" onclick="nextStep()">
+            Next →
+        </button>
+    </div>
+
+</div>
+
+<!-- FINAL RESULT -->
+
+<div class="card">
+    <h2>🎯 Final Shared Secret</h2>
+
+    <div class="math-grid">
+        <div class="math-box">
+            <small>Alice's calculated key</small>
+            <strong class="success" id="finalAlice">?</strong>
+        </div>
+
+        <div class="math-box">
+            <small>Bob's calculated key</small>
+            <strong class="success" id="finalBob">?</strong>
+        </div>
+    </div>
+
+    <div id="verification"
+        style="margin-top:15px;text-align:center;padding:15px;
+        border-radius:10px;background:#0c1729">
+        Complete all steps to verify!
+    </div>
+
+</div>
+
+</div>
+
+<script>
+
+let current = 0;
+let timer = null;
+let data = {};
+
+const $ = id => document.getElementById(id);
+
+// Safe modular exponentiation using BigInt
+function modPow(base, exp, mod) {
+    base = BigInt(base);
+    exp = BigInt(exp);
+    mod = BigInt(mod);
+
+    let result = 1n;
+
+    while (exp > 0n) {
+        if (exp % 2n === 1n) {
+            result = (result * base) % mod;
+        }
+
+        base = (base * base) % mod;
+        exp /= 2n;
+    }
+
+    return result.toString();
+}
+
+function isPrime(n) {
+    if (n < 2) return false;
+
+    for (let i = 2; i * i <= n; i++) {
+        if (n % i === 0) return false;
+    }
+
+    return true;
+}
+
+function initialize() {
+
+    stopAuto();
+
+    const p = Number($("p").value);
+    const g = Number($("g").value);
+    const a = Number($("a").value);
+    const b = Number($("b").value);
+
+    if (!Number.isSafeInteger(p) || p < 3 ||
+        p > 1000000000 || !isPrime(p)) {
+        $("error").textContent =
+            "Enter a valid prime p between 3 and 1 billion.";
+        return;
+    }
+
+    if (!Number.isSafeInteger(g) || g <= 1 || g >= p ||
+        !Number.isSafeInteger(a) || a < 1 ||
+        !Number.isSafeInteger(b) || b < 1 ||
+        a > 1000000 || b > 1000000) {
+        $("error").textContent =
+            "Enter valid g, a and b values. Private keys must be positive.";
+        return;
+    }
+
+    $("error").textContent = "";
+
+    const A = modPow(g, a, p);
+    const B = modPow(g, b, p);
+
+    const aliceKey = modPow(B, a, p);
+    const bobKey = modPow(A, b, p);
+
+    data = {p, g, a, b, A, B, aliceKey, bobKey};
+
+    current = 0;
+
+    $("alicePrivate").textContent = "a = " + a;
+    $("bobPrivate").textContent = "b = " + b;
+
+    $("alicePublic").textContent = "A = ?";
+    $("bobPublic").textContent = "B = ?";
+
+    $("packetA").textContent = "Not sent";
+    $("packetB").textContent = "Not sent";
+
+    $("finalAlice").textContent = "?";
+    $("finalBob").textContent = "?";
+
+    $("verification").textContent =
+        "Complete all steps to verify!";
+
+    render();
+}
+
+const steps = [
+
+{
+    title: "Public Parameters",
+    description:
+    "Alice and Bob agree on two public numbers. These numbers can be known by everyone, including Eve. They are not secret.",
+    formula: d => `
+        <div>Public Prime Number</div>
+        <div class="equation">p = ${d.p}</div>
+        <div>Public Generator</div>
+        <div class="equation">g = ${d.g}</div>
+        <div class="result">Public information 🌐</div>
+    `
+},
+
+{
+    title: "Alice Creates Private Key",
+    description:
+    "Alice secretly chooses a random private number a. She never sends this number to Bob. Only Alice knows it.",
+    formula: d => `
+        <div class="equation">Alice's Private Key</div>
+        <div class="result">a = ${d.a} 🔒</div>
+        <p>Only Alice knows this number.</p>
+    `
+},
+
+{
+    title: "Bob Creates Private Key",
+    description:
+    "Bob independently chooses his own private number b. He keeps it secret from everyone, including Alice and Eve.",
+    formula: d => `
+        <div class="equation">Bob's Private Key</div>
+        <div class="result">b = ${d.b} 🔒</div>
+        <p>Only Bob knows this number.</p>
+    `
+},
+
+{
+    title: "Alice Generates Public Key",
+    description:
+    "Alice calculates her public key using modular exponentiation. She uses the public generator g, her private key a and prime p.",
+    formula: d => `
+        <div class="equation">A = g<sup>a</sup> mod p</div>
+        <div>${d.g}<sup>${d.a}</sup> mod ${d.p}</div>
+        <div class="result">A = ${d.A}</div>
+        <p>Alice sends ${d.A} to Bob.</p>
+    `
+},
+
+{
+    title: "Bob Generates Public Key",
+    description:
+    "Bob calculates his public key using his private key b. He sends the result to Alice over the public channel.",
+    formula: d => `
+        <div class="equation">B = g<sup>b</sup> mod p</div>
+        <div>${d.g}<sup>${d.b}</sup> mod ${d.p}</div>
+        <div class="result">B = ${d.B}</div>
+        <p>Bob sends ${d.B} to Alice.</p>
+    `
+},
+
+{
+    title: "Alice & Bob Calculate Shared Secret",
+    description:
+    "Now both have received the other person's public key. Alice uses Bob's public key with her private key. Bob does the opposite. Neither sends their shared secret.",
+    formula: d => `
+        <div class="math-grid">
+            <div class="math-box">
+                <small>Alice calculates</small>
+                <div class="equation">B<sup>a</sup> mod p</div>
+                ${d.B}<sup>${d.a}</sup> mod ${d.p}
+                <div class="result">${d.aliceKey}</div>
+            </div>
+
+            <div class="math-box">
+                <small>Bob calculates</small>
+                <div class="equation">A<sup>b</sup> mod p</div>
+                ${d.A}<sup>${d.b}</sup> mod ${d.p}
+                <div class="result">${d.bobKey}</div>
+            </div>
+        </div>
+    `
+},
+
+{
+    title: "Secret Keys Match!",
+    description:
+    "Both independently calculated the same result! They now share a common secret that can be used to derive a symmetric encryption key.",
+    formula: d => `
+        <div class="equation">K = g<sup>ab</sup> mod p</div>
+        <div class="math-grid">
+            <div class="math-box">
+                Alice's Key
+                <div class="result">${d.aliceKey}</div>
+            </div>
+            <div class="math-box">
+                Bob's Key
+                <div class="result">${d.bobKey}</div>
+            </div>
+        </div>
+        <div class="result" style="margin-top:15px">
+            🎉 Shared Secret = ${d.aliceKey}
+        </div>
+    `
+}
+
+];
+
+function render() {
+
+    const d = data;
+    const s = steps[current];
+
+    $("stepLabel").textContent =
+        `STEP ${current + 1} OF ${steps.length}`;
+
+    $("stepTitle").textContent = s.title;
+    $("description").textContent = s.description;
+    $("formula").innerHTML = s.formula(d);
+
+    $("progress").style.width =
+        ((current + 1) / steps.length * 100) + "%";
+
+    $("prev").disabled = current === 0;
+    $("next").disabled = current === steps.length - 1;
+
+    // Show public key transmission
+
+    if (current >= 3) {
+        $("alicePublic").textContent = "A = " + d.A;
+        $("packetA").textContent = d.A + " ✓";
+    }
+
+    if (current >= 4) {
+        $("bobPublic").textContent = "B = " + d.B;
+        $("packetB").textContent = d.B + " ✓";
+    }
+
+    // Hacker can see only public values
+
+    const hacker = ["p = " + d.p, "g = " + d.g];
+
+    if (current >= 3) hacker.push("A = " + d.A);
+    if (current >= 4) hacker.push("B = " + d.B);
+
+    $("hackerData").innerHTML =
+        hacker.map(x => `<span>${x}</span>`).join("");
+
+    // Reveal final secret only at last step
+
+    if (current === 6) {
+        $("finalAlice").textContent = d.aliceKey;
+        $("finalBob").textContent = d.bobKey;
+
+        $("verification").innerHTML =
+            d.aliceKey === d.bobKey
+            ? "✅ SUCCESS! Both keys are identical."
+            : "❌ Keys do not match!";
+    }
+
+    if (current !== 6) {
+        $("finalAlice").textContent = "?";
+        $("finalBob").textContent = "?";
+        $("verification").textContent =
+            "Complete all steps to verify!";
+    }
+}
+
+function nextStep() {
+    if (current < steps.length - 1) {
+        current++;
+        render();
+    }
+
+    if (current === steps.length - 1) {
+        stopAuto();
+    }
+}
+
+function previousStep() {
+    if (current > 0) {
+        current--;
+        render();
+    }
+}
+
+function toggleAuto() {
+
+    if (timer) {
+        stopAuto();
+        return;
+    }
+
+    $("auto").textContent = "⏸ Pause";
+
+    timer = setInterval(() => {
+        if (current < steps.length - 1) {
+            nextStep();
+        } else {
+            stopAuto();
+        }
+    }, 2500);
+}
+
+function stopAuto() {
+    clearInterval(timer);
+    timer = null;
+    $("auto").textContent = "▶ Auto Play";
+}
+
+initialize();
+
+</script>
+
+</body>
+</html>
