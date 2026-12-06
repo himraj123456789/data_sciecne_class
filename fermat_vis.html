@@ -1,0 +1,662 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fermat's Rotating Number Wheel</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  background: #080d1b;
+  color: #f8fafc;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 12px 0 20px;
+}
+
+header h1 {
+  font-size: clamp(23px, 6vw, 32px);
+  background: linear-gradient(90deg, #38bdf8, #a78bfa);
+  background-clip: text;
+  color: transparent;
+}
+
+header p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.panel {
+  background: #111a2e;
+  border: 1px solid #263653;
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.formula {
+  text-align: center;
+  font-size: 23px;
+  font-weight: 800;
+  color: #67e8f9;
+  padding: 12px;
+}
+
+.formula small {
+  display: block;
+  font-size: 12px;
+  color: #94a3b8;
+  font-weight: 400;
+  margin-top: 5px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.control label {
+  display: block;
+  font-size: 13px;
+  color: #cbd5e1;
+  margin-bottom: 8px;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  background: #202d45;
+  border: 1px solid #40516e;
+  border-radius: 11px;
+  color: white;
+  font-size: 16px;
+}
+
+input[type=range] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+.wheel-wrap {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  position: relative;
+}
+
+svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.wheel-line {
+  stroke: #334155;
+  stroke-width: 2;
+  fill: none;
+}
+
+.path-line {
+  stroke: #38bdf8;
+  stroke-width: 3;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .85;
+}
+
+.node {
+  fill: #29374e;
+  stroke: #64748b;
+  stroke-width: 2;
+  transition: fill .25s, stroke .25s;
+}
+
+.node.visited {
+  fill: #087c60;
+  stroke: #34d399;
+}
+
+.node.current {
+  fill: #f59e0b;
+  stroke: #fde68a;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 9px #f59e0b);
+}
+
+.node-text {
+  fill: white;
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.center-circle {
+  fill: #18263e;
+  stroke: #38bdf8;
+  stroke-width: 2;
+}
+
+.center-text {
+  fill: #e0f2fe;
+  text-anchor: middle;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.current-info {
+  text-align: center;
+  margin-top: -4px;
+}
+
+.current-info .number {
+  font-size: 42px;
+  font-weight: 900;
+  color: #fbbf24;
+  line-height: 1.2;
+}
+
+.current-info p {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.stat {
+  background: #1b2941;
+  border-radius: 12px;
+  text-align: center;
+  padding: 12px 5px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 22px;
+  color: #67e8f9;
+}
+
+.stat span {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 9px;
+  margin-top: 16px;
+}
+
+button {
+  padding: 13px 5px;
+  border: none;
+  border-radius: 12px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button.secondary {
+  background: #263650;
+}
+
+button.play {
+  background: #059669;
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.sequence span {
+  background: #087c60;
+  border: 1px solid #34d399;
+  border-radius: 9px;
+  padding: 7px 11px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.explanation {
+  background: #1b2941;
+  border-left: 4px solid #38bdf8;
+  border-radius: 10px;
+  padding: 13px;
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.result {
+  text-align: center;
+  padding: 14px;
+  background: #103a32;
+  border: 1px solid #15966e;
+  border-radius: 13px;
+  margin-top: 14px;
+  color: #a7f3d0;
+  font-size: 14px;
+}
+
+.progress {
+  background: #263650;
+  height: 8px;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progress-fill {
+  background: linear-gradient(90deg, #06b6d4, #34d399);
+  height: 100%;
+  width: 0%;
+  transition: width .3s;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  color: #94a3b8;
+  font-size: 11px;
+  margin: 12px 0;
+}
+
+.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+@media(max-width:420px) {
+  body { padding: 10px; }
+  .panel { padding: 12px; }
+  .buttons button { font-size: 12px; }
+  .stats { gap: 5px; }
+  .stat strong { font-size: 19px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>🔮 Number Rotation Lab</h1>
+  <p>Explore Fermat's Little Theorem through a rotating number wheel</p>
+</header>
+
+<div class="panel">
+  <div class="formula">
+    a<sup>p-1</sup> ≡ 1 (mod p)
+    <small>When p is prime and p does not divide a</small>
+  </div>
+
+  <div class="controls">
+    <div class="control">
+      <label>Prime number (p)</label>
+      <select id="prime">
+        <option value="5">5</option>
+        <option value="7" selected>7</option>
+        <option value="11">11</option>
+        <option value="13">13</option>
+        <option value="17">17</option>
+      </select>
+    </div>
+
+    <div class="control">
+      <label>Multiplication base (a)</label>
+      <select id="base"></select>
+    </div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="wheel-wrap">
+    <svg id="wheel" viewBox="0 0 400 400"></svg>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#f59e0b"></i>Current</span>
+    <span><i class="dot" style="background:#087c60"></i>Visited</span>
+    <span><i class="dot" style="background:#29374e"></i>Unvisited</span>
+  </div>
+
+  <div class="current-info">
+    <div class="number" id="current">1</div>
+    <p>Current number on the wheel</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="step">0</strong>
+      <span>Multiplications</span>
+    </div>
+    <div class="stat">
+      <strong id="visited">1</strong>
+      <span>Visited states</span>
+    </div>
+    <div class="stat">
+      <strong id="gcd">1</strong>
+      <span>GCD(a,p)</span>
+    </div>
+  </div>
+
+  <div class="progress">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+
+  <div class="buttons">
+    <button class="secondary" id="reset">↺ Reset</button>
+    <button class="play" id="play">▶ Play</button>
+    <button id="next">Next →</button>
+  </div>
+</div>
+
+<div class="panel">
+  <h3 style="font-size:15px">📍 Visited number sequence</h3>
+  <div class="sequence" id="sequence"></div>
+  <div class="explanation" id="explanation" style="margin-top:15px">
+    Start at 1. Multiply by a, then take the remainder after division by p.
+  </div>
+  <div class="result" id="result" style="display:none">
+    🎉 The sequence has returned to 1!<br>
+    Fermat's Little Theorem is verified.
+  </div>
+</div>
+
+<div class="panel">
+  <h3 style="font-size:15px;margin-bottom:9px">💡 What is happening?</h3>
+  <p style="font-size:13px;color:#cbd5e1;line-height:1.7">
+    At every step, the current number is multiplied by the base a.
+    We then divide by p and keep only the remainder.
+    The remainder becomes the next position on the wheel.
+    For a prime p and a not divisible by p, this process
+    returns to 1 within at most p − 1 multiplications.
+  </p>
+</div>
+
+</div>
+
+<script>
+const primeSelect = document.getElementById("prime");
+const baseSelect = document.getElementById("base");
+const wheel = document.getElementById("wheel");
+
+let p = 7;
+let a = 4;
+let current = 1;
+let step = 0;
+let sequence = [1];
+let timer = null;
+
+const cx = 200;
+const cy = 200;
+const radius = 145;
+const nodeRadius = 19;
+
+function gcd(x,y) {
+  while(y) {
+    [x,y] = [y,x%y];
+  }
+  return x;
+}
+
+function position(num) {
+  const angle = -Math.PI/2 + (2*Math.PI*num)/p;
+  return {
+    x: cx + radius*Math.cos(angle),
+    y: cy + radius*Math.sin(angle)
+  };
+}
+
+function updateBaseOptions() {
+  const old = Number(baseSelect.value) || 2;
+  baseSelect.innerHTML = "";
+
+  for(let i=1; i<p; i++) {
+    const option = document.createElement("option");
+    option.value = i;
+    option.textContent = i;
+    baseSelect.appendChild(option);
+  }
+
+  baseSelect.value = Math.min(old,p-1);
+  a = Number(baseSelect.value);
+}
+
+function drawWheel() {
+  wheel.innerHTML = "";
+
+  // Circular boundary
+  const boundary = document.createElementNS(
+    "http://www.w3.org/2000/svg","circle"
+  );
+  boundary.setAttribute("cx",cx);
+  boundary.setAttribute("cy",cy);
+  boundary.setAttribute("r",radius);
+  boundary.setAttribute("class","wheel-line");
+  wheel.appendChild(boundary);
+
+  // Draw visited path
+  for(let i=1; i<sequence.length; i++) {
+    const from = position(sequence[i-1]);
+    const to = position(sequence[i]);
+
+    const line = document.createElementNS(
+      "http://www.w3.org/2000/svg","line"
+    );
+    line.setAttribute("x1",from.x);
+    line.setAttribute("y1",from.y);
+    line.setAttribute("x2",to.x);
+    line.setAttribute("y2",to.y);
+    line.setAttribute("class","path-line");
+    wheel.appendChild(line);
+  }
+
+  // Draw number positions
+  for(let i=0; i<p; i++) {
+    const pos = position(i);
+
+    const group = document.createElementNS(
+      "http://www.w3.org/2000/svg","g"
+    );
+
+    const circle = document.createElementNS(
+      "http://www.w3.org/2000/svg","circle"
+    );
+
+    circle.setAttribute("cx",pos.x);
+    circle.setAttribute("cy",pos.y);
+    circle.setAttribute("r",nodeRadius);
+
+    if(i===current) {
+      circle.setAttribute("class","node current");
+    } else if(sequence.includes(i)) {
+      circle.setAttribute("class","node visited");
+    } else {
+      circle.setAttribute("class","node");
+    }
+
+    const label = document.createElementNS(
+      "http://www.w3.org/2000/svg","text"
+    );
+
+    label.setAttribute("x",pos.x);
+    label.setAttribute("y",pos.y);
+    label.setAttribute("class","node-text");
+    label.textContent = i;
+
+    group.appendChild(circle);
+    group.appendChild(label);
+    wheel.appendChild(group);
+  }
+
+  // Center display
+  const center = document.createElementNS(
+    "http://www.w3.org/2000/svg","circle"
+  );
+  center.setAttribute("cx",cx);
+  center.setAttribute("cy",cy);
+  center.setAttribute("r",49);
+  center.setAttribute("class","center-circle");
+  wheel.appendChild(center);
+
+  const text1 = document.createElementNS(
+    "http://www.w3.org/2000/svg","text"
+  );
+  text1.setAttribute("x",cx);
+  text1.setAttribute("y",cy-7);
+  text1.setAttribute("class","center-text");
+  text1.textContent = "× " + a;
+
+  const text2 = document.createElementNS(
+    "http://www.w3.org/2000/svg","text"
+  );
+  text2.setAttribute("x",cx);
+  text2.setAttribute("y",cy+14);
+  text2.setAttribute("class","center-text");
+  text2.textContent = "mod " + p;
+
+  wheel.appendChild(text1);
+  wheel.appendChild(text2);
+}
+
+function update() {
+  drawWheel();
+
+  document.getElementById("current").textContent = current;
+  document.getElementById("step").textContent = step;
+  document.getElementById("visited").textContent =
+    new Set(sequence).size;
+  document.getElementById("gcd").textContent = gcd(a,p);
+
+  document.getElementById("sequence").innerHTML =
+    sequence.map((n,i) => `<span>${n}</span>`).join("");
+
+  document.getElementById("progress").style.width =
+    (step/(p-1)*100) + "%";
+
+  const result = document.getElementById("result");
+  const explanation = document.getElementById("explanation");
+  const done = current === 1 && step > 0;
+
+  if(done) {
+    result.style.display = "block";
+    explanation.innerHTML =
+      `${a}<sup>${step}</sup> mod ${p} = 1. The sequence has returned to its starting point.`;
+  } else {
+    result.style.display = "none";
+    explanation.innerHTML =
+      `Step ${step}: (${sequence[sequence.length-2] ?? 1} × ${a}) mod ${p} = ${current}.`;
+  }
+
+  document.getElementById("next").disabled = done;
+  document.getElementById("play").textContent =
+    timer ? "⏸ Pause" : "▶ Play";
+}
+
+function nextStep() {
+  if(current === 1 && step > 0) {
+    stopPlay();
+    return;
+  }
+
+  current = (current*a)%p;
+  step++;
+  sequence.push(current);
+  update();
+
+  if(current === 1) stopPlay();
+}
+
+function stopPlay() {
+  if(timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  update();
+}
+
+function reset() {
+  stopPlay();
+  current = 1;
+  step = 0;
+  sequence = [1];
+  update();
+}
+
+document.getElementById("next").addEventListener("click",nextStep);
+
+document.getElementById("play").addEventListener("click",()=>{
+  if(timer) {
+    stopPlay();
+  } else {
+    if(current === 1 && step > 0) reset();
+    timer = setInterval(nextStep,850);
+    update();
+  }
+});
+
+document.getElementById("reset").addEventListener("click",reset);
+
+primeSelect.addEventListener("change",()=>{
+  p = Number(primeSelect.value);
+  updateBaseOptions();
+  reset();
+});
+
+baseSelect.addEventListener("change",()=>{
+  a = Number(baseSelect.value);
+  reset();
+});
+
+updateBaseOptions();
+update();
+</script>
+</body>
+</html>
