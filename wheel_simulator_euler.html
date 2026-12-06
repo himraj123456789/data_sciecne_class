@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euler Totient Wheel Simulator</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;padding:12px;background:#101827;color:#f8fafc;
+  font-family:Arial,sans-serif
+}
+.container{max-width:650px;margin:auto}
+h1{font-size:22px;margin:8px 0}
+.subtitle{color:#aabbd0;font-size:13px;line-height:1.5}
+.card{
+  background:#1c293b;border:1px solid #34445a;
+  border-radius:14px;padding:14px;margin:12px 0
+}
+label{font-size:13px;color:#cbd5e1}
+input[type=range]{width:100%;margin:12px 0}
+.number{font-size:24px;font-weight:bold;color:#60a5fa}
+canvas{
+  display:block;width:100%;height:auto;
+  background:#101827;border-radius:12px
+}
+.buttons{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+button{
+  flex:1;min-width:90px;padding:12px 8px;
+  border:0;border-radius:9px;background:#2563eb;
+  color:white;font-weight:bold;font-size:14px;cursor:pointer
+}
+button.secondary{background:#475569}
+button:active{transform:scale(.97)}
+.legend{display:flex;gap:13px;flex-wrap:wrap;margin-top:10px}
+.legend span{font-size:12px;display:flex;align-items:center;gap:5px}
+.dot{width:12px;height:12px;border-radius:50%}
+.stats{
+  display:grid;grid-template-columns:1fr 1fr;gap:9px
+}
+.stat{background:#101827;padding:12px;border-radius:10px}
+.stat small{color:#aabbd0}
+.stat strong{display:block;font-size:23px;margin-top:5px}
+.info{font-size:14px;line-height:1.6;color:#cbd5e1}
+.progress{
+  background:#334155;height:12px;border-radius:20px;
+  overflow:hidden;margin:10px 0
+}
+.fill{height:100%;background:#16a34a;width:0%;transition:.2s}
+.status{font-weight:bold;font-size:14px}
+.green{color:#4ade80}
+.red{color:#f87171}
+@media(max-width:400px){
+  body{padding:8px}
+  h1{font-size:19px}
+  .card{padding:11px}
+  .stat strong{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🔄 Euler's Totient Wheel</h1>
+<p class="subtitle">
+Discover how a rotating number wheel visits positions using modular arithmetic.
+</p>
+
+<div class="card">
+  <label>Number of positions (n)</label>
+  <div class="number" id="nValue">10</div>
+  <input type="range" id="n" min="5" max="30" value="10">
+
+  <label>Jump size (k)</label>
+  <div class="number" id="kValue">3</div>
+  <input type="range" id="k" min="1" max="10" value="3">
+
+  <p class="subtitle">
+    Each jump moves forward by k positions.
+    The wheel wraps around after reaching n - 1.
+  </p>
+</div>
+
+<div class="card">
+  <h3>🎯 Watch the wheel</h3>
+  <canvas id="wheel" width="500" height="500"></canvas>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#16a34a"></i>Visited</span>
+    <span><i class="dot" style="background:#dc2626"></i>Not visited</span>
+    <span><i class="dot" style="background:#f59e0b"></i>Current</span>
+  </div>
+
+  <div class="buttons">
+    <button onclick="nextJump()">➡ Next Jump</button>
+    <button onclick="togglePlay()" id="play">▶ Play</button>
+    <button class="secondary" onclick="reset()">↺ Reset</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>📊 Live results</h3>
+  <div class="stats">
+    <div class="stat">
+      <small>Current position</small>
+      <strong id="position">0</strong>
+    </div>
+    <div class="stat">
+      <small>Unique positions visited</small>
+      <strong id="visited">1</strong>
+    </div>
+    <div class="stat">
+      <small>GCD(n,k)</small>
+      <strong id="gcd">1</strong>
+    </div>
+    <div class="stat">
+      <small>Euler Totient φ(n)</small>
+      <strong id="phi">4</strong>
+    </div>
+  </div>
+
+  <p class="subtitle">Wheel coverage</p>
+  <div class="progress"><div class="fill" id="fill"></div></div>
+  <p id="percentage">10% visited</p>
+  <p class="status green" id="status"></p>
+</div>
+
+<div class="card">
+  <h3>🧠 Understand the mathematics</h3>
+  <div class="info" id="explanation"></div>
+</div>
+
+</div>
+
+<script>
+const canvas=document.getElementById("wheel");
+const ctx=canvas.getContext("2d");
+
+const nSlider=document.getElementById("n");
+const kSlider=document.getElementById("k");
+
+let n=10,k=3,step=0;
+let visited=new Set([0]);
+let timer=null;
+
+function gcd(a,b){
+  while(b){
+    let t=b;
+    b=a%b;
+    a=t;
+  }
+  return a;
+}
+
+function phi(x){
+  let count=0;
+  for(let i=1;i<=x;i++){
+    if(gcd(i,x)===1)count++;
+  }
+  return count;
+}
+
+function position(){
+  return (step*k)%n;
+}
+
+function draw(){
+  ctx.clearRect(0,0,500,500);
+
+  const cx=250,cy=250,r=175;
+  const current=position();
+
+  // Outer wheel circle
+  ctx.beginPath();
+  ctx.arc(cx,cy,r,0,Math.PI*2);
+  ctx.strokeStyle="#64748b";
+  ctx.lineWidth=2;
+  ctx.stroke();
+
+  // Show jump path
+  ctx.beginPath();
+  for(let i=0;i<=step;i++){
+    let p=(i*k)%n;
+    let angle=p*2*Math.PI/n-Math.PI/2;
+    let x=cx+r*Math.cos(angle);
+    let y=cy+r*Math.sin(angle);
+    if(i===0)ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle="#38bdf8";
+  ctx.globalAlpha=.5;
+  ctx.lineWidth=3;
+  ctx.stroke();
+  ctx.globalAlpha=1;
+
+  // Draw all numbered positions
+  for(let i=0;i<n;i++){
+    let angle=i*2*Math.PI/n-Math.PI/2;
+    let x=cx+r*Math.cos(angle);
+    let y=cy+r*Math.sin(angle);
+
+    let color=visited.has(i)?"#16a34a":"#dc2626";
+
+    if(i===current)color="#f59e0b";
+
+    ctx.beginPath();
+    ctx.arc(x,y,19,0,Math.PI*2);
+    ctx.fillStyle=color;
+    ctx.fill();
+
+    ctx.strokeStyle="white";
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+
+    ctx.fillStyle="white";
+    ctx.font="bold 13px Arial";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillText(i,x,y);
+  }
+
+  ctx.fillStyle="white";
+  ctx.textAlign="center";
+  ctx.font="bold 20px Arial";
+  ctx.fillText("n = "+n,cx,cy-12);
+
+  ctx.font="15px Arial";
+  ctx.fillStyle="#cbd5e1";
+  ctx.fillText("Jump = "+k, cx,cy+15);
+
+  ctx.font="12px Arial";
+  ctx.fillText("Step "+step,cx,cy+39);
+}
+
+function update(){
+  const current=position();
+  const count=visited.size;
+  const percentage=count/n*100;
+  const g=gcd(n,k);
+  const cycle=n/g;
+
+  document.getElementById("position").textContent=current;
+  document.getElementById("visited").textContent=count;
+  document.getElementById("gcd").textContent=g;
+  document.getElementById("phi").textContent=phi(n);
+
+  document.getElementById("fill").style.width=
+    percentage+"%";
+
+  document.getElementById("percentage").textContent=
+    percentage.toFixed(1)+"% of wheel positions visited";
+
+  let status=document.getElementById("status");
+
+  if(g===1){
+    status.textContent=
+      "✓ Coprime! All "+n+" positions will be visited.";
+    status.className="status green";
+  }else{
+    status.textContent=
+      "✗ Not coprime! Only "+cycle+" of "+n+
+      " positions will be visited.";
+    status.className="status red";
+  }
+
+  document.getElementById("explanation").innerHTML=
+    "Wheel positions: <b>"+n+"</b><br>"+
+    "Jump size: <b>"+k+"</b><br>"+
+    "Current position = (step × jump) mod n = "+
+    "<b>("+step+" × "+k+") mod "+n+" = "+current+
+    "</b>.<br><br>"+
+    "GCD("+n+","+k+") = <b>"+g+"</b>.<br>"+
+    "Different positions visited before repeating = "+
+    "<b>"+cycle+"</b>.<br><br>"+
+    "Euler's Totient φ("+n+") = <b>"+phi(n)+
+    "</b>, counting all jump sizes from 1 to "+n+
+    " that are coprime to "+n+".";
+}
+
+function nextJump(){
+  let cycle=n/gcd(n,k);
+
+  if(step>=cycle-1){
+    pause();
+    return;
+  }
+
+  step++;
+  visited.add(position());
+
+  draw();
+  update();
+
+  if(step>=cycle-1)pause();
+}
+
+function reset(){
+  pause();
+  step=0;
+  visited=new Set([0]);
+  draw();
+  update();
+}
+
+function togglePlay(){
+  if(timer){
+    pause();
+    return;
+  }
+
+  document.getElementById("play").textContent="Ⅱ Pause";
+  timer=setInterval(nextJump,650);
+}
+
+function pause(){
+  clearInterval(timer);
+  timer=null;
+  document.getElementById("play").textContent="▶ Play";
+}
+
+function changeValues(){
+  n=Number(nSlider.value);
+  k=Number(kSlider.value);
+
+  kSlider.max=n;
+  if(k>n){
+    k=n;
+    kSlider.value=n;
+  }
+
+  document.getElementById("nValue").textContent=n;
+  document.getElementById("kValue").textContent=k;
+
+  reset();
+}
+
+nSlider.addEventListener("input",changeValues);
+kSlider.addEventListener("input",changeValues);
+
+draw();
+update();
+</script>
+</body>
+</html>
