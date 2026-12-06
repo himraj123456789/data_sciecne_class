@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RSA Algorithm Simulator</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#172033;--muted:#64748b;--line:#dbe3ef;--blue:#2457c5;--pale:#eaf0ff;--green:#13784f;--greenbg:#e8f7ef;--orange:#fff3dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,Arial,sans-serif}header{background:linear-gradient(120deg,#142b59,#285fc4);color:white;padding:26px 16px}header div,main{max-width:1000px;margin:auto}h1{font-size:clamp(1.7rem,5vw,2.4rem);line-height:1.15;margin:0 0 8px}header p{margin:0;color:#e5edff}main{padding:18px 12px 40px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab,button{cursor:pointer;font:inherit;font-weight:700;border-radius:10px;padding:10px 14px;border:1px solid var(--line);background:white;color:var(--ink)}.tab.active,button.primary{background:var(--blue);color:white;border-color:var(--blue)}.panel{display:none}.panel.active{display:block}.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:15px;box-shadow:0 6px 20px #1a376010}h2{font-size:1.25rem;margin:0 0 8px}h3{font-size:1.05rem;margin:18px 0 8px}.muted{color:var(--muted)}.small{font-size:.88rem}.grid,.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}label{display:block;font-weight:700;margin:8px 0 5px}input,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit}textarea{min-height:78px;resize:vertical}.formula{background:#f0f4fb;border:1px solid #e0e8f4;padding:11px;border-radius:9px;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}.step{border:1px solid var(--line);border-radius:10px;padding:12px;margin:9px 0}.step b{display:block;margin-bottom:4px}.key{padding:13px;border-radius:10px;background:var(--pale);overflow-wrap:anywhere}.key:last-child{background:var(--greenbg)}.notice,.success,.error{padding:12px;border-radius:10px;margin:12px 0}.notice{background:var(--orange)}.success{background:var(--greenbg);color:#126341}.error{background:#fff0ef;color:#a21d16}.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem;margin:8px 0}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f5f7fb}details{border:1px solid var(--line);border-radius:10px;margin:8px 0}summary{padding:11px;background:#f7f9fd;cursor:pointer;font-weight:700}.inside{padding:10px}.pill{font-size:.78rem;font-weight:800}.hidden{display:none}@media(max-width:600px){.grid,.keys{grid-template-columns:1fr}.card{padding:13px}.tab{flex:1;padding:9px 7px;font-size:.9rem}td,th{padding:6px;font-size:.82rem}}
+</style></head>
+<body>
+<header><div><h1>🔐 RSA Algorithm Simulator</h1><p>Part 1: calculate every RSA key-generation step. Part 2: convert HELLO into ASCII, encrypt each character, then decrypt it with the private key.</p></div></header>
+<main>
+<div class="tabs"><button class="tab active" data-target="one">Part 1 · Key generation</button><button class="tab" data-target="two">Part 2 · Text encryption</button></div>
+<section id="one" class="panel active"><div class="card">
+<h2>Part 1 — Generate RSA keys</h2><p class="muted">Small numbers make the maths visible. These values are for education only, not real security.</p>
+<div class="grid"><div><label for="p">Prime p</label><input id="p" type="number" value="17"></div><div><label for="q">Prime q</label><input id="q" type="number" value="19"></div><div><label for="e">Public exponent e</label><input id="e" type="number" value="5"></div></div>
+<button class="primary" id="makekeys">Calculate keys</button><div id="keyerr"></div><div id="keysteps"></div></div>
+<div class="notice"><b>Why these steps?</b> p and q create n. Euler's totient φ(n) helps us find d, the modular inverse of e. That relationship makes decryption reverse encryption.</div></section>
+<section id="two" class="panel"><div class="card">
+<h2>Part 2 — Text → ASCII → ciphertext</h2><p class="muted">Enter a short standard-ASCII message. Each character is converted to its decimal ASCII code and encrypted separately.</p>
+<label for="message">Message</label><textarea id="message">HELLO</textarea><p class="small muted">This demo accepts ASCII characters only (codes 0–127). Each ASCII value must be smaller than n.</p>
+<button class="primary" id="encrypt">Convert and encrypt</button><div id="encerr"></div><div id="encout"></div></div>
+<div class="card"><h2>Decrypt with the private key</h2><p class="muted">The same private exponent d and modulus n recover the original ASCII numbers.</p><button class="primary" id="decrypt" disabled>Decrypt ciphertext</button><div id="decout"></div></div>
+<div class="notice"><b>Security warning:</b> Encrypting each character separately is textbook RSA and is insecure. Real RSA uses secure padding such as OAEP and is normally used to protect a small symmetric key. AES encrypts the actual message or file.</div></section>
+<p class="small muted" style="text-align:center">Mobile-friendly · Runs offline in your browser · No data is uploaded</p>
+</main>
+<script>
+let R=null,rows=[],original="";
+const $=id=>document.getElementById(id);
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(x=>x.classList.toggle("active",x.id===b.dataset.target))});
+function prime(n){if(!Number.isSafeInteger(n)||n<2)return false;for(let i=2;i*i<=n;i++)if(n%i===0)return false;return true}
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function egcd(a,b){if(!b)return [a,1n,0n];let[g,x,y]=egcd(b,a%b);return[g,y,x-(a/b)*y]}
+function inverse(a,m){let[g,x]=egcd(a,m);return g===1n?(x%m+m)%m:null}
+function modpow(a,e,n){let r=1n;a%=n;while(e>0n){if(e&1n)r=r*a%n;a=a*a%n;e>>=1n}return r}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function tracePow(base,exp,mod){let r=1n,b=base%mod,x=exp,log=[];log.push(`Initial: result = 1, base = ${b}, exponent = ${x}`);while(x>0n){if(x%2n===1n){r=r*b%mod;log.push(`Exponent is odd: result = (${r===0n?0:r} after multiplying by base) mod ${mod} = ${r}`)}else log.push(`Exponent is even: result remains ${r}`);x/=2n;if(x>0n){log.push(`Square base: ${b}² mod ${mod} = ${b*b%mod}`);b=b*b%mod}}return{value:r,log}}
+function keygen(){R=null;rows=[];$("encout").innerHTML="";$("decout").innerHTML="";$("decrypt").disabled=true;$("keyerr").innerHTML="";$("keysteps").innerHTML="";
+let pn=Number($("p").value),qn=Number($("q").value),en=Number($("e").value);
+if(!prime(pn)||!prime(qn)||pn===qn){$("keyerr").innerHTML='<div class="error">p and q must be different prime numbers.</div>';return}
+let p=BigInt(pn),q=BigInt(qn),n=p*q,phi=(p-1n)*(q-1n),e=BigInt(en);
+if(e<=1n||e>=phi||gcd(e,phi)!==1n){$("keyerr").innerHTML=`<div class="error">Choose e such that 1 &lt; e &lt; φ(n) = ${phi} and gcd(e, φ(n)) = 1.</div>`;return}
+let d=inverse(e,phi),k=(e*d-1n)/phi;R={p,q,n,phi,e,d};
+$("keysteps").innerHTML=`<h3>Every key-generation calculation</h3>
+<div class="step"><b>1. Choose two prime numbers</b>p = ${p}, q = ${q}. Prime numbers have only two positive factors: 1 and themselves.</div>
+<div class="step"><b>2. Calculate n = p × q</b><div class="formula">n = ${p} × ${q} = <b>${n}</b></div><p class="small muted">n is the modulus used in both encryption and decryption. Calculations wrap around modulo n.</p></div>
+<div class="step"><b>3. Calculate Euler's totient</b><div class="formula">φ(n) = (p − 1)(q − 1)<br>= (${p} − 1)(${q} − 1)<br>= <b>${phi}</b></div><p class="small muted">For two distinct primes, this counts positive integers up to n that are coprime to n.</p></div>
+<div class="step"><b>4. Choose public exponent e</b><div class="formula">e = ${e}; gcd(${e}, ${phi}) = ${gcd(e,phi)}</div><p class="small muted">It must be coprime to φ(n), so a modular inverse exists.</p></div>
+<div class="step"><b>5. Calculate private exponent d</b><div class="formula">e × d ≡ 1 (mod φ(n))<br>${e} × ${d} = ${e*d}<br>${e*d} = 1 + ${k} × ${phi}<br>${e*d} mod ${phi} = 1</div><p class="small muted">d is the modular multiplicative inverse of e modulo φ(n).</p></div>
+<h3>Generated keys</h3><div class="keys"><div class="key"><span class="pill">PUBLIC KEY</span><br><b>(e, n) = (${e}, ${n})</b><br><small>Shared publicly; used for encryption.</small></div><div class="key"><span class="pill">PRIVATE KEY</span><br><b>(d, n) = (${d}, ${n})</b><br><small>Kept secret; used for decryption.</small></div></div><div class="success">RSA key generation complete. Open Part 2 to encrypt text.</div>`}
+$("makekeys").onclick=keygen;
+function encrypt(){ $("encerr").innerHTML="";$("encout").innerHTML="";$("decout").innerHTML="";$("decrypt").disabled=true;if(!R){$("encerr").innerHTML='<div class="error">Generate keys in Part 1 first.</div>';return}
+let text=$("message").value;if(!text.length){$("encerr").innerHTML='<div class="error">Enter a message.</div>';return}
+let chars=Array.from(text);for(let ch of chars){let code=ch.codePointAt(0);if(code>127){$("encerr").innerHTML=`<div class="error">Character "${esc(ch)}" is not standard ASCII. Use English ASCII characters only.</div>`;return}if(BigInt(code)>=R.n){$("encerr").innerHTML=`<div class="error">ASCII code ${code} must be smaller than n = ${R.n}. Choose larger primes in Part 1.</div>`;return}}
+original=text;rows=chars.map((ch,i)=>{let m=BigInt(ch.charCodeAt(0)),t=tracePow(m,R.e,R.n);return{ch,m,c:t.value,log:t.log,i:i+1}});
+let html='<h3>Step A — Convert every character into ASCII</h3><div class="tablewrap"><table><tr><th>Position</th><th>Character</th><th>ASCII decimal M</th></tr>';
+rows.forEach(r=>html+=`<tr><td>${r.i}</td><td>${r.ch===" "?"space":esc(r.ch)}</td><td>${r.m}</td></tr>`);html+='</table></div>';
+html+=`<h3>Step B — Encrypt each ASCII number</h3><div class="formula">C = M<sup>e</sup> mod n = M<sup>${R.e}</sup> mod ${R.n}</div><div class="tablewrap"><table><tr><th>Character</th><th>M</th><th>Calculation</th><th>Ciphertext C</th></tr>`;
+rows.forEach(r=>html+=`<tr><td>${r.ch===" "?"space":esc(r.ch)}</td><td>${r.m}</td><td>${r.m}<sup>${R.e}</sup> mod ${R.n}</td><td><b>${r.c}</b></td></tr>`);html+='</table></div><h3>Step C — Show modular exponentiation details</h3><p class="small muted">Repeated squaring calculates M<sup>e</sup> mod n without calculating a huge power in full.</p>';
+rows.forEach(r=>html+=`<details><summary>Character ${r.i}: ${r.ch===" "?"space":esc(r.ch)} · ASCII ${r.m} → ${r.c}</summary><div class="inside"><div class="formula">${r.m}<sup>${R.e}</sup> mod ${R.n} = ${r.c}</div><ol>${r.log.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div></details>`);
+html+=`<div class="success"><b>Encrypted sequence:</b><br>${rows.map(r=>r.c).join(" , ")}</div>`;$("encout").innerHTML=html;$("decrypt").disabled=false}
+$("encrypt").onclick=encrypt;
+function decrypt(){if(!R||!rows.length)return;let decoded=rows.map(r=>{let t=tracePow(r.c,R.d,R.n);return{...r,m2:t.value,log2:t.log}});let recovered=decoded.map(r=>String.fromCharCode(Number(r.m2))).join("");
+let html=`<h3>Step D — Decrypt each ciphertext number</h3><div class="formula">M = C<sup>d</sup> mod n = C<sup>${R.d}</sup> mod ${R.n}</div><div class="tablewrap"><table><tr><th>Original char</th><th>Ciphertext C</th><th>Calculation</th><th>Recovered ASCII</th><th>Recovered char</th></tr>`;
+decoded.forEach(r=>html+=`<tr><td>${r.ch===" "?"space":esc(r.ch)}</td><td>${r.c}</td><td>${r.c}<sup>${R.d}</sup> mod ${R.n}</td><td>${r.m2}</td><td>${esc(String.fromCharCode(Number(r.m2)))}</td></tr>`);html+='</table></div><h3>Detailed decryption calculations</h3>';
+decoded.forEach(r=>html+=`<details><summary>Ciphertext ${r.c} → ASCII ${r.m2}</summary><div class="inside"><div class="formula">${r.c}<sup>${R.d}</sup> mod ${R.n} = ${r.m2}</div><ol>${r.log2.map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div></details>`);
+html+=`<div class="success"><b>Recovered message:</b><div style="font-size:1.5rem;font-weight:800;overflow-wrap:anywhere">${esc(recovered)}</div>Original and decrypted text match: <b>${recovered===original?"YES ✓":"NO"}</b></div>`;$("decout").innerHTML=html}
+$("decrypt").onclick=decrypt;keygen();
+</script></body></html>
