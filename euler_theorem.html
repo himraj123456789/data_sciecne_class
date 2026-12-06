@@ -1,0 +1,858 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euler's Theorem - Number Wheel Lab</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg: #080d1b;
+  --panel: #111b30;
+  --panel2: #192741;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --blue: #38bdf8;
+  --green: #34d399;
+  --red: #f87171;
+  --orange: #fbbf24;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 50% 0%, #162b4c 0%, #080d1b 48%);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 12px;
+}
+
+.app {
+  max-width: 680px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  padding: 20px 5px 22px;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 18px;
+  background: linear-gradient(135deg,#0ea5e9,#8b5cf6);
+  font-size: 28px;
+  margin-bottom: 12px;
+  box-shadow: 0 0 30px #0ea5e944;
+}
+
+h1 {
+  font-size: clamp(23px, 6vw, 34px);
+  font-weight: 850;
+  background: linear-gradient(90deg,#67e8f9,#a78bfa);
+  background-clip: text;
+  color: transparent;
+}
+
+header p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 7px;
+}
+
+.card {
+  background: linear-gradient(145deg,#14213a,#10192c);
+  border: 1px solid #2b3c5a;
+  border-radius: 20px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 12px 30px #00000020;
+}
+
+.formula {
+  text-align: center;
+  padding: 12px 5px 17px;
+}
+
+.formula .equation {
+  font-size: clamp(22px,6vw,30px);
+  color: #67e8f9;
+  font-weight: 850;
+}
+
+.formula p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 7px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 750;
+  margin-bottom: 13px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field label {
+  display: block;
+  color: #cbd5e1;
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+
+select {
+  width: 100%;
+  padding: 12px;
+  background: #202f4b;
+  color: white;
+  border: 1px solid #405474;
+  border-radius: 12px;
+  font-size: 16px;
+  outline: none;
+}
+
+.wheel-container {
+  max-width: 450px;
+  margin: auto;
+  position: relative;
+}
+
+#wheel {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.wheel-ring {
+  fill: none;
+  stroke: #40516c;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 7;
+}
+
+.node {
+  stroke-width: 2;
+  transition: fill .3s, stroke .3s;
+}
+
+.node.unvisited {
+  fill: #a83232;
+  stroke: #fb7777;
+}
+
+.node.visited {
+  fill: #087c60;
+  stroke: #34d399;
+}
+
+.node.current {
+  fill: #f59e0b;
+  stroke: #fef3c7;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 9px #f59e0b);
+}
+
+.node-label {
+  font-size: 13px;
+  font-weight: 800;
+  fill: white;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.spoke {
+  stroke: #334761;
+  stroke-width: 1.5;
+}
+
+.path {
+  fill: none;
+  stroke: #38bdf8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #38bdf8);
+  opacity: .85;
+}
+
+.center {
+  fill: #172b48;
+  stroke: #38bdf8;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 10px #0ea5e955);
+}
+
+.center-main {
+  font-size: 19px;
+  font-weight: 900;
+  fill: white;
+  text-anchor: middle;
+}
+
+.center-small {
+  font-size: 11px;
+  fill: #93c5fd;
+  text-anchor: middle;
+}
+
+.legend {
+  display: flex;
+  justify-content: center;
+  gap: 13px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 5px 0 16px;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.current-box {
+  background: #1c2d48;
+  border: 1px solid #405474;
+  border-radius: 15px;
+  padding: 14px;
+  text-align: center;
+}
+
+.current-box small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.current-number {
+  color: var(--orange);
+  font-size: 42px;
+  font-weight: 900;
+  line-height: 1.3;
+}
+
+.current-box .operation {
+  color: #bae6fd;
+  font-size: 13px;
+  margin-top: 3px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.stat {
+  text-align: center;
+  background: #1b2b45;
+  border: 1px solid #2e4261;
+  border-radius: 12px;
+  padding: 12px 4px;
+}
+
+.stat strong {
+  display: block;
+  font-size: 22px;
+  color: #67e8f9;
+}
+
+.stat span {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.progress-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 15px;
+}
+
+.progress {
+  height: 8px;
+  background: #283a56;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 7px;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg,#0ea5e9,#34d399);
+  transition: width .3s;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+button {
+  padding: 13px 4px;
+  border: 0;
+  border-radius: 12px;
+  color: white;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .15s, opacity .15s;
+}
+
+button:active {
+  transform: scale(.95);
+}
+
+button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.primary { background: linear-gradient(135deg,#2563eb,#0ea5e9); }
+.play { background: linear-gradient(135deg,#059669,#10b981); }
+.secondary { background: #34445e; }
+
+.sequence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.sequence span {
+  min-width: 34px;
+  text-align: center;
+  padding: 8px;
+  border-radius: 9px;
+  background: #075e4d;
+  border: 1px solid #10b981;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.sequence span.active {
+  background: #a16207;
+  border-color: #fbbf24;
+}
+
+.calculation {
+  background: #1b2b45;
+  border-radius: 13px;
+  padding: 14px;
+  line-height: 1.8;
+  font-size: 13px;
+  color: #dbeafe;
+  margin-top: 12px;
+  min-height: 75px;
+}
+
+.status {
+  border-radius: 13px;
+  padding: 13px;
+  text-align: center;
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.status.success {
+  background: #063e31;
+  border: 1px solid #059669;
+  color: #a7f3d0;
+}
+
+.status.warning {
+  background: #451d20;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+}
+
+.status.neutral {
+  background: #1c2e49;
+  border: 1px solid #405474;
+  color: #bfdbfe;
+}
+
+.tip {
+  color: #cbd5e1;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.tip b { color: #67e8f9; }
+
+@media(max-width:390px) {
+  body { padding: 8px; }
+  .card { padding: 12px; }
+  .buttons button { font-size: 11px; }
+  .stats { gap: 5px; }
+  .stat strong { font-size: 19px; }
+  .stat span { font-size: 9px; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+  <div class="logo">🔢</div>
+  <h1>Euler Number Wheel</h1>
+  <p>Explore the magic of modular multiplication</p>
+</header>
+
+<section class="card">
+  <div class="formula">
+    <div class="equation">
+      a<sup>φ(n)</sup> ≡ 1 (mod n)
+    </div>
+    <p>Euler's Theorem · When GCD(a,n) = 1</p>
+  </div>
+
+  <div class="controls">
+    <div class="field">
+      <label>🔵 Modulus (n)</label>
+      <select id="modulus">
+        <option>5</option>
+        <option>7</option>
+        <option>8</option>
+        <option>9</option>
+        <option selected>10</option>
+        <option>11</option>
+        <option>12</option>
+        <option>13</option>
+        <option>15</option>
+        <option>17</option>
+        <option>20</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>⚡ Base (a)</label>
+      <select id="base"></select>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-title">🌀 Live Rotating Number Wheel</div>
+
+  <div class="wheel-container">
+    <svg id="wheel" viewBox="0 0 400 400"
+         xmlns="http://www.w3.org/2000/svg">
+    </svg>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#f59e0b"></i>Current</span>
+    <span><i class="dot" style="background:#087c60"></i>Visited</span>
+    <span><i class="dot" style="background:#a83232"></i>Unvisited</span>
+  </div>
+
+  <div class="current-box">
+    <small>CURRENT POSITION</small>
+    <div class="current-number" id="current">1</div>
+    <div class="operation" id="operation">Start at 1</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong id="steps">0</strong>
+      <span>Steps</span>
+    </div>
+    <div class="stat">
+      <strong id="phi">4</strong>
+      <span>φ(n)</span>
+    </div>
+    <div class="stat">
+      <strong id="gcd">1</strong>
+      <span>GCD(a,n)</span>
+    </div>
+  </div>
+
+  <div class="progress-info">
+    <span>Cycle progress</span>
+    <span id="progressText">0%</span>
+  </div>
+  <div class="progress">
+    <div class="progress-fill" id="progress"></div>
+  </div>
+
+  <div class="buttons">
+    <button class="secondary" id="reset">↺ Reset</button>
+    <button class="play" id="play">▶ Play</button>
+    <button class="primary" id="next">Next →</button>
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-title">📍 Multiplication Journey</div>
+  <div class="sequence" id="sequence"></div>
+
+  <div class="calculation" id="calculation">
+    Start with 1. Multiply by a and take the remainder modulo n.
+  </div>
+
+  <div class="status neutral" id="status">
+    Ready! Press Next or Play to start the experiment.
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-title">🧠 Understand the Mathematics</div>
+  <div class="tip" id="lesson">
+    <b>Step 1:</b> Start at 1.<br>
+    <b>Step 2:</b> Multiply the current number by a.<br>
+    <b>Step 3:</b> Divide by n and keep the remainder.<br>
+    <b>Step 4:</b> Repeat the process.
+  </div>
+</section>
+
+<section class="card">
+  <div class="section-title">💡 Challenge yourself</div>
+  <div class="tip">
+    Try n = 10 and a = 3.<br>
+    Observe the cycle:
+    <b>1 → 3 → 9 → 7 → 1</b>.<br><br>
+    Now change a to 6. Notice that GCD(6,10) is not 1.
+    Euler's theorem no longer applies.
+  </div>
+</section>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const svgNS = "http://www.w3.org/2000/svg";
+
+let n = 10;
+let a = 3;
+let current = 1;
+let step = 0;
+let sequence = [1];
+let timer = null;
+let previous = null;
+
+const cx = 200;
+const cy = 200;
+const radius = 145;
+const nodeRadius = 17;
+
+function gcd(x,y) {
+  while(y) {
+    [x,y] = [y,x%y];
+  }
+  return x;
+}
+
+function phi(num) {
+  let count = 0;
+  for(let i=1;i<=num;i++) {
+    if(gcd(i,num)===1) count++;
+  }
+  return count;
+}
+
+function position(value) {
+  const angle = -Math.PI/2 + value*2*Math.PI/n;
+  return {
+    x: cx + radius*Math.cos(angle),
+    y: cy + radius*Math.sin(angle)
+  };
+}
+
+function el(tag,attrs={}) {
+  const element = document.createElementNS(svgNS,tag);
+  for(const [key,value] of Object.entries(attrs)) {
+    element.setAttribute(key,value);
+  }
+  return element;
+}
+
+function drawWheel() {
+  const svg = $("wheel");
+  svg.innerHTML = "";
+
+  // Decorative outer ring
+  svg.appendChild(el("circle",{
+    cx,cy,r:radius+23,class:"wheel-ring"
+  }));
+
+  // Draw spokes
+  for(let i=0;i<n;i++) {
+    const pos=position(i);
+    svg.appendChild(el("line",{
+      x1:cx,y1:cy,x2:pos.x,y2:pos.y,class:"spoke"
+    }));
+  }
+
+  // Draw the path connecting visited states
+  for(let i=1;i<sequence.length;i++) {
+    const from=position(sequence[i-1]);
+    const to=position(sequence[i]);
+
+    svg.appendChild(el("line",{
+      x1:from.x,y1:from.y,
+      x2:to.x,y2:to.y,
+      class:"path"
+    }));
+  }
+
+  // Draw number nodes
+  for(let i=0;i<n;i++) {
+    const pos=position(i);
+    const visited=sequence.includes(i);
+
+    const group=el("g");
+
+    let cls="node unvisited";
+    if(visited) cls="node visited";
+    if(i===current) cls="node current";
+
+    group.appendChild(el("circle",{
+      cx:pos.x,cy:pos.y,r:nodeRadius,class:cls
+    }));
+
+    const label=el("text",{
+      x:pos.x,y:pos.y,class:"node-label"
+    });
+    label.textContent=i;
+
+    group.appendChild(label);
+    svg.appendChild(group);
+  }
+
+  // Center of wheel
+  svg.appendChild(el("circle",{
+    cx,cy,r:49,class:"center"
+  }));
+
+  const main=el("text",{
+    x:cx,y:cy-5,class:"center-main"
+  });
+  main.textContent="× "+a;
+
+  const small=el("text",{
+    x:cx,y:cy+17,class:"center-small"
+  });
+  small.textContent="MOD "+n;
+
+  svg.appendChild(main);
+  svg.appendChild(small);
+
+  // Small moving marker on the outside ring
+  const marker=position(current);
+  svg.appendChild(el("circle",{
+    cx:marker.x,
+    cy:marker.y,
+    r:24,
+    fill:"none",
+    stroke:"#fbbf24",
+    "stroke-width":1.5,
+    opacity:.5
+  }));
+}
+
+function update() {
+  drawWheel();
+
+  const total=phi(n);
+  const common=gcd(a,n);
+  const valid=common===1;
+  const done=valid && step>0 && current===1;
+
+  $("current").textContent=current;
+  $("steps").textContent=step;
+  $("phi").textContent=total;
+  $("gcd").textContent=common;
+
+  $("operation").textContent=step===0
+    ? "Starting position"
+    : `(${previous} × ${a}) mod ${n} = ${current}`;
+
+  const percent=valid
+    ? Math.min(100,step/total*100)
+    : 0;
+
+  $("progress").style.width=percent+"%";
+  $("progressText").textContent=Math.round(percent)+"%";
+
+  $("sequence").innerHTML="";
+  sequence.forEach((v,i)=>{
+    const span=document.createElement("span");
+    span.textContent=v;
+    if(i===sequence.length-1) span.classList.add("active");
+    $("sequence").appendChild(span);
+  });
+
+  if(!valid) {
+    $("status").className="status warning";
+    $("status").innerHTML=
+      `⚠️ GCD(${a}, ${n}) = ${common}.<br>
+       These numbers are not coprime. Euler's theorem does not apply.`;
+
+    $("calculation").innerHTML=
+      `The base and modulus share a common factor. The powers will not return to 1 modulo ${n}.`;
+
+    $("next").disabled=true;
+    $("play").disabled=true;
+    $("progress").style.width="0%";
+  } else {
+    $("next").disabled=done;
+    $("play").disabled=done;
+
+    if(done) {
+      $("status").className="status success";
+      $("status").innerHTML=
+        `🎉 Amazing! Returned to 1!<br>
+         ${a}<sup>${step}</sup> mod ${n} = 1.<br>
+         Euler's theorem verified!`;
+
+      $("calculation").innerHTML=
+        `<b>Final result:</b><br>
+         ${a}<sup>${step}</sup> ≡ 1 (mod ${n})<br>
+         The number has returned to its starting position.`;
+    } else {
+      $("status").className="status neutral";
+      $("status").textContent=
+        "The cycle is running. Observe how the number moves.";
+
+      if(step===0) {
+        $("calculation").innerHTML=
+          `Start at 1.<br>
+           Next: (${current} × ${a}) mod ${n}.`;
+      } else {
+        $("calculation").innerHTML=
+          `<b>Step ${step}</b><br>
+           (${previous} × ${a}) mod ${n} = ${current}<br>
+           The remainder ${current} becomes the next position.`;
+      }
+    }
+  }
+
+  $("lesson").innerHTML=`
+    <b>Current experiment:</b><br>
+    Modulus n = ${n}<br>
+    Base a = ${a}<br>
+    Euler totient φ(${n}) = ${total}<br>
+    GCD(${a},${n}) = ${common}<br><br>
+    ${valid
+      ? "Because GCD(a,n) = 1, Euler's theorem guarantees that the sequence returns to 1 after φ(n) multiplications."
+      : "Because GCD(a,n) is not 1, Euler's theorem cannot be applied to this pair."
+    }
+  `;
+
+  $("play").textContent=timer?"⏸ Pause":"▶ Play";
+}
+
+function nextStep() {
+  if(gcd(a,n)!==1) return;
+
+  if(current===1 && step>0) {
+    stopPlay();
+    return;
+  }
+
+  previous=current;
+  current=(current*a)%n;
+  step++;
+  sequence.push(current);
+
+  update();
+
+  if(current===1) stopPlay();
+}
+
+function stopPlay() {
+  if(timer) {
+    clearInterval(timer);
+    timer=null;
+  }
+  update();
+}
+
+function reset() {
+  stopPlay();
+  current=1;
+  step=0;
+  previous=null;
+  sequence=[1];
+  update();
+}
+
+function updateBaseOptions() {
+  const old=a;
+  $("base").innerHTML="";
+
+  for(let i=1;i<=n;i++) {
+    const option=document.createElement("option");
+    option.value=i;
+    option.textContent=i;
+    $("base").appendChild(option);
+  }
+
+  a=Math.min(old,n);
+  $("base").value=a;
+}
+
+$("modulus").addEventListener("change",()=>{
+  n=Number($("modulus").value);
+  updateBaseOptions();
+  reset();
+});
+
+$("base").addEventListener("change",()=>{
+  a=Number($("base").value);
+  reset();
+});
+
+$("next").addEventListener("click",nextStep);
+
+$("reset").addEventListener("click",reset);
+
+$("play").addEventListener("click",()=>{
+  if(timer) {
+    stopPlay();
+  } else {
+    if(current===1 && step>0) reset();
+
+    if(gcd(a,n)!==1) return;
+
+    timer=setInterval(nextStep,850);
+    update();
+  }
+});
+
+updateBaseOptions();
+update();
+</script>
+</body>
+</html>
