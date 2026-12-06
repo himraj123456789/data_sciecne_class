@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jupyter Notebook — generated with runcell</title>
+    <meta name="description" content="Exported with runcell — convert .ipynb notebooks to HTML or PDF anytime at runcell.dev." />
+    <meta name="generator" content="runcell" />
+    <style>
+        :root {
+            --jp-code-font-family: 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+            --jp-content-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            --jp-cell-prompt-width: 64px;
+            --jp-input-prompt-color: #307fc1;
+            --jp-output-prompt-color: #bf5b3d;
+            --jp-cell-input-bg: #f7f7f7;
+            --jp-layout-color0: #ffffff;
+            --jp-layout-color1: #f7f7f7;
+            --jp-border-color1: #e0e0e0;
+            --jp-content-font-color0: #000000;
+            --jp-content-font-color1: #333333;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--jp-content-font-family);
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--jp-content-font-color0);
+            background-color: var(--jp-layout-color0);
+            margin: 0;
+            padding: 0;
+        }
+
+        .notebook-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Cell structure */
+        .cell {
+            display: flex;
+            flex-direction: row;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .cell-prompt {
+            min-width: var(--jp-cell-prompt-width);
+            width: var(--jp-cell-prompt-width);
+            font-family: var(--jp-code-font-family);
+            font-size: 12px;
+            padding: 10px 8px 10px 0;
+            text-align: right;
+            flex-shrink: 0;
+            user-select: none;
+        }
+
+        .cell-content {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        /* Input prompt styling - Jupyter blue */
+        .input-prompt {
+            color: var(--jp-input-prompt-color);
+            font-weight: bold;
+        }
+
+        /* Output prompt styling - Jupyter red/orange */
+        .output-prompt {
+            color: var(--jp-output-prompt-color);
+            font-weight: bold;
+        }
+
+        /* Code cell input area */
+        .input-area {
+            background-color: var(--jp-cell-input-bg);
+            border: 1px solid var(--jp-border-color1);
+            border-radius: 2px;
+            padding: 8px 12px;
+            overflow-x: auto;
+        }
+
+        .input-area pre {
+            margin: 0;
+            font-family: var(--jp-code-font-family);
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Output area */
+        .output-area {
+            margin-top: 0;
+        }
+
+        .output-wrapper {
+            display: flex;
+            flex-direction: row;
+            margin-top: 4px;
+        }
+
+        .output-content {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 0;
+        }
+
+        .output-content pre {
+            margin: 0;
+            font-family: var(--jp-code-font-family);
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        /* Stream output (stdout/stderr) */
+        .output-stream {
+            font-family: var(--jp-code-font-family);
+            font-size: 13px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .output-stderr {
+            background-color: #fdd;
+            padding: 8px 12px;
+            border-radius: 2px;
+        }
+
+        /* Execute result / display data */
+        .output-result {
+            padding: 4px 0;
+        }
+
+        .output-result pre {
+            margin: 0;
+            font-family: var(--jp-code-font-family);
+            font-size: 13px;
+        }
+
+        /* Image output */
+        .output-image {
+            max-width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* HTML output (DataFrames, etc.) */
+        .output-html {
+            overflow-x: auto;
+        }
+
+        .output-html table {
+            border-collapse: collapse;
+            font-size: 13px;
+            font-family: var(--jp-content-font-family);
+        }
+
+        .output-html table th,
+        .output-html table td {
+            border: 1px solid #ddd;
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .output-html table th {
+            background-color: #f5f5f5;
+            font-weight: 600;
+        }
+
+        .output-html table tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+
+        /* Error output */
+        .output-error {
+            background-color: #fff0f0;
+            padding: 8px 12px;
+            border-radius: 2px;
+            font-family: var(--jp-code-font-family);
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        /* Markdown cell styling */
+        .markdown-cell {
+            padding: 10px 0;
+        }
+
+        .markdown-cell h1 {
+            font-size: 2em;
+            font-weight: 600;
+            margin: 0.67em 0;
+            padding-bottom: 0.3em;
+            border-bottom: 1px solid var(--jp-border-color1);
+        }
+
+        .markdown-cell h2 {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin: 0.83em 0;
+            padding-bottom: 0.3em;
+            border-bottom: 1px solid var(--jp-border-color1);
+        }
+
+        .markdown-cell h3 {
+            font-size: 1.25em;
+            font-weight: 600;
+            margin: 1em 0;
+        }
+
+        .markdown-cell h4 {
+            font-size: 1em;
+            font-weight: 600;
+            margin: 1.33em 0;
+        }
+
+        .markdown-cell h5 {
+            font-size: 0.875em;
+            font-weight: 600;
+            margin: 1.67em 0;
+        }
+
+        .markdown-cell h6 {
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 2.33em 0;
+            color: #6a737d;
+        }
+
+        .markdown-cell p {
+            margin: 0 0 16px 0;
+            line-height: 1.6;
+        }
+
+        .markdown-cell code {
+            font-family: var(--jp-code-font-family);
+            font-size: 85%;
+            background-color: rgba(27, 31, 35, 0.05);
+            padding: 0.2em 0.4em;
+            border-radius: 3px;
+        }
+
+        .markdown-cell pre {
+            background-color: var(--jp-cell-input-bg);
+            border: 1px solid var(--jp-border-color1);
+            border-radius: 3px;
+            padding: 16px;
+            overflow-x: auto;
+            font-size: 85%;
+            line-height: 1.45;
+        }
+
+        .markdown-cell pre code {
+            background-color: transparent;
+            padding: 0;
+            border-radius: 0;
+            font-size: 100%;
+        }
+
+        .markdown-cell blockquote {
+            margin: 0 0 16px 0;
+            padding: 0 1em;
+            color: #6a737d;
+            border-left: 4px solid #dfe2e5;
+        }
+
+        .markdown-cell ul,
+        .markdown-cell ol {
+            margin: 0 0 16px 0;
+            padding-left: 2em;
+        }
+
+        .markdown-cell li {
+            margin: 0.25em 0;
+        }
+
+        .markdown-cell a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+
+        .markdown-cell a:hover {
+            text-decoration: underline;
+        }
+
+        .markdown-cell hr {
+            border: 0;
+            border-top: 1px solid var(--jp-border-color1);
+            margin: 24px 0;
+        }
+
+        .markdown-cell img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .markdown-cell table {
+            border-collapse: collapse;
+            margin: 0 0 16px 0;
+        }
+
+        .markdown-cell table th,
+        .markdown-cell table td {
+            border: 1px solid #dfe2e5;
+            padding: 6px 13px;
+        }
+
+        .markdown-cell table th {
+            font-weight: 600;
+            background-color: #f6f8fa;
+        }
+
+        .markdown-cell table tr:nth-child(2n) {
+            background-color: #f6f8fa;
+        }
+
+        /* Raw cell styling */
+        .raw-cell {
+            background-color: var(--jp-layout-color1);
+            border: 1px solid var(--jp-border-color1);
+            border-radius: 2px;
+            padding: 8px 12px;
+            font-family: var(--jp-code-font-family);
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        /* Empty prompt placeholder */
+        .prompt-empty {
+            color: transparent;
+        }
+
+        .export-footer {
+            margin-top: 32px;
+            padding-top: 16px;
+            border-top: 1px solid var(--jp-border-color1);
+            color: #555;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .export-footer a {
+            color: #0366d6;
+            text-decoration: none;
+        }
+
+        .export-footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="notebook-container">
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h1>🔐 How Symmetric Encryption Keys Are Generated Using a Password and Salt</h1><br><br><strong>Google Colab teaching notebook</strong><br><br>In this lesson, we will learn how a password becomes a cryptographic key, why a random salt is used, and how the receiver derives the <strong>same key again</strong> to decrypt the message.<br><br><h3>Learning objectives</h3><br>1. Understand the difference between a password, salt, and encryption key.<br>2. Generate a random salt.<br>3. Derive a 256-bit key using PBKDF2-HMAC-SHA256.<br>4. Encrypt data using AES-256-GCM.<br>5. Decrypt by deriving the same key again from the password and the <strong>stored salt</strong>.<br><br>> Educational example: use a demo password and non-sensitive message. This notebook prints key material so students can see the process. Do not print or expose real application keys.</div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>1. Install/import the cryptography library</h2><br><br>Colab usually has this package already, but this cell ensures it is installed.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [1]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre>!pip -q install cryptography
+
+import os
+import base64
+import json
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+print("Ready to learn key derivation and AES-GCM encryption!")</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">Ready to learn key derivation and AES-GCM encryption!
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>2. Understand the ingredients</h2><br><br>- <strong>Password:</strong> A human-readable secret chosen by the user.<br>- <strong>Salt:</strong> Random, public data generated for each encryption. It is stored with the encrypted message.<br>- <strong>KDF (Key Derivation Function):</strong> Converts the password and salt into a fixed-length cryptographic key.<br>- <strong>AES-256-GCM:</strong> Uses the 32-byte key to encrypt and authenticate the message.<br><br>The salt is <strong>not secret</strong> and is not itself the key.<br><br>\[<br>\text{Password} + \text{Salt} + \text{KDF settings}<br>\longrightarrow \text{256-bit key}<br>\]</div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>3. Create a key-derivation function</h2><br><br>PBKDF2-HMAC-SHA256 produces 32 bytes (256 bits), which is the key size used by AES-256.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [2]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre>def derive_key(password: str, salt: bytes, iterations: int = 300_000) -&gt; bytes:
+    """Derive a 32-byte AES-256 key from a password and salt."""
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,          # 32 bytes = 256 bits
+        salt=salt,           # public random salt
+        iterations=iterations,
+    )
+    return kdf.derive(password.encode("utf-8"))
+
+print("derive_key() is ready.")</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">derive_key() is ready.
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>4. Generate a salt and derive the encryption key</h2><br><br>We generate a fresh 16-byte (128-bit) salt with a cryptographically secure random generator.<br><br><strong>Important:</strong> A new salt is generated for each new encryption. The same password with a different salt will produce a different key.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [3]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre>password = "Classroom-Demo-Password-123!"
+
+# Generate a new random salt (16 bytes = 128 bits)
+salt = os.urandom(16)
+
+# Derive the AES-256 key
+iterations = 300_000
+encryption_key = derive_key(password, salt, iterations)
+
+print("Password:", password)
+print("Salt (hex):", salt.hex())
+print("Salt length:", len(salt), "bytes")
+print("Derived key (hex):", encryption_key.hex())
+print("Key length:", len(encryption_key), "bytes =", len(encryption_key) * 8, "bits")</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">Password: Classroom-Demo-Password-123!
+Salt (hex): 5710ff2670740ec0cdacd7d0cb4a3c96
+Salt length: 16 bytes
+Derived key (hex): 17790b833aefae35f1767726c998781ad70ce14610c2c5322b9f6109eb0178bb
+Key length: 32 bytes = 256 bits
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h3>What just happened?</h3><br><br>1. <code>os.urandom(16)</code> created a fresh random salt.<br>2. <code>derive_key(password, salt, iterations)</code> fed the password and salt into PBKDF2.<br>3. PBKDF2 returned 32 bytes.<br>4. Those 32 bytes are the AES-256 key.<br><br>The key is derived, not randomly generated directly. The salt makes the derived key different for each encryption, even when the password is unchanged.</div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>5. Encrypt a message with AES-256-GCM</h2><br><br>AES-GCM also needs a unique 12-byte nonce for each encryption under a given key. The nonce is not secret, so we store it with the ciphertext.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [4]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre>message = "Hello students! This message is protected by AES-256-GCM."
+plaintext = message.encode("utf-8")
+
+# Create AES-GCM with the derived 256-bit key
+aesgcm = AESGCM(encryption_key)
+
+# Generate a fresh 12-byte nonce
+nonce = os.urandom(12)
+
+# Encrypt and authenticate the plaintext
+ciphertext = aesgcm.encrypt(nonce, plaintext, None)
+
+print("Original message:", message)
+print("Nonce (hex):", nonce.hex())
+print("Ciphertext + authentication tag (hex):", ciphertext.hex())</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">Original message: Hello students! This message is protected by AES-256-GCM.
+Nonce (hex): faac4390361e3399e4769abf
+Ciphertext + authentication tag (hex): b13c6bea83b888ec9db41f1d4235a2b49607176b055e201b64b31a4be39fd7ff7db3614b409aef6d435c8301579897376788db6db63827bc2119cd589e8fdc961bca6dd901093ef130
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>6. Store the information needed for decryption</h2><br><br>The encrypted package must contain the salt, nonce, ciphertext, and KDF settings. It does <strong>not</strong> need to contain the password or the derived key.<br><br>The salt and nonce are public metadata. They are needed to reproduce the key and decrypt the message.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [5]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre>package = {
+    "algorithm": "AES-256-GCM",
+    "kdf": "PBKDF2-HMAC-SHA256",
+    "iterations": iterations,
+    "salt": base64.b64encode(salt).decode("ascii"),
+    "nonce": base64.b64encode(nonce).decode("ascii"),
+    "ciphertext": base64.b64encode(ciphertext).decode("ascii"),
+}
+
+# In a real app, save this JSON package next to / as the encrypted file.
+package_json = json.dumps(package, indent=2)
+print(package_json)</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">{
+  "algorithm": "AES-256-GCM",
+  "kdf": "PBKDF2-HMAC-SHA256",
+  "iterations": 300000,
+  "salt": "VxD/JnB0DsDNrNfQy0o8lg==",
+  "nonce": "+qxDkDYeM5nkdpq/",
+  "ciphertext": "sTxr6oO4iOydtB8dQjWitJYHF2sFXiAbZLMaS+Of1/99s2FLQJrvbUNcgwFXmJc3Z4jbbbY4J7whGc1Yno/clhvKbdkBCT7xMA=="
+}
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>7. Decrypt: derive the SAME key again</h2><br><br>This is the key concept of the lesson.<br><br>During decryption, we:<br>1. Read the stored salt from the encrypted package.<br>2. Use the same password.<br>3. Use the same KDF and iteration count.<br>4. Derive the key again.<br><br>Because the password, salt, and KDF settings are identical, PBKDF2 produces the same 32-byte key.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [6]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre># Pretend we have received only the encrypted package and know the password.
+received = json.loads(package_json)
+
+# Recover the public metadata from the package
+received_salt = base64.b64decode(received["salt"])
+received_nonce = base64.b64decode(received["nonce"])
+received_ciphertext = base64.b64decode(received["ciphertext"])
+received_iterations = received["iterations"]
+
+# Derive the key again using the SAME password and stored salt
+decryption_key = derive_key(password, received_salt, received_iterations)
+
+print("Encryption key: ", encryption_key.hex())
+print("Decryption key: ", decryption_key.hex())
+print("Are the keys identical?", encryption_key == decryption_key)
+
+# Decrypt using the re-derived key and stored nonce
+decrypted_bytes = AESGCM(decryption_key).decrypt(
+    received_nonce,
+    received_ciphertext,
+    None
+)
+decrypted_message = decrypted_bytes.decode("utf-8")
+
+print("\nDecrypted message:", decrypted_message)</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">Encryption key:  17790b833aefae35f1767726c998781ad70ce14610c2c5322b9f6109eb0178bb
+Decryption key:  17790b833aefae35f1767726c998781ad70ce14610c2c5322b9f6109eb0178bb
+Are the keys identical? True
+
+Decrypted message: Hello students! This message is protected by AES-256-GCM.
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><div class="alert alert-success"><br><b>Key takeaway:</b> The decryption side does not need the original key to have been saved. It derives the same key again from the password, stored salt, and identical KDF settings.<br></div><br><br><h2>8. Experiment: what if the salt changes?</h2><br><br>Keep the password the same but generate a new salt. The derived key will be different. This is why the original salt must be saved with the encrypted data.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [7]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre>different_salt = os.urandom(16)
+different_key = derive_key(password, different_salt, iterations)
+
+print("Original salt:     ", salt.hex())
+print("New salt:          ", different_salt.hex())
+print("Original key:      ", encryption_key.hex())
+print("Key from new salt: ", different_key.hex())
+print("Are they identical?", encryption_key == different_key)</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">Original salt:      5710ff2670740ec0cdacd7d0cb4a3c96
+New salt:           f039ae053bcde46a176eab767cfa21a6
+Original key:       17790b833aefae35f1767726c998781ad70ce14610c2c5322b9f6109eb0178bb
+Key from new salt:  3967310436a64075bd139cb9d428177b481310e23b37d90f382049e6ab2361d2
+Are they identical? False
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>9. Experiment: what if the password is wrong?</h2><br><br>AES-GCM checks authenticity during decryption. A wrong password derives a different key, so decryption fails with an authentication error.</div>
+            </div>
+        </div>
+        <div class="cell cell-code">
+            <div class="cell-prompt input-prompt">In [8]:</div>
+            <div class="cell-content">
+                <div class="input-area"><pre>wrong_password = "Incorrect-Password"
+wrong_key = derive_key(wrong_password, received_salt, received_iterations)
+
+try:
+    AESGCM(wrong_key).decrypt(received_nonce, received_ciphertext, None)
+    print("Unexpected: decryption succeeded.")
+except Exception:
+    print("Decryption failed: wrong password or modified encrypted data.")</pre></div>
+                <div class="output-area">
+                    <div class="output-wrapper">
+                        <div class="cell-prompt output-prompt"></div>
+                        <div class="output-content">
+                            <div class="output-stream">Decryption failed: wrong password or modified encrypted data.
+</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="cell cell-markdown">
+            <div class="cell-prompt prompt-empty">&nbsp;</div>
+            <div class="cell-content">
+                <div class="markdown-cell"><h2>10. Summary for the classroom</h2><br><br>| Item | Secret? | Stored with ciphertext? | Purpose |<br>|---|---|---|---|<br>| Password | Yes | No | User's secret input |<br>| Salt | No | Yes | Makes each derived key unique |<br>| Derived key | Yes | No | Used by AES-256-GCM |<br>| Nonce | No | Yes | Makes each encryption operation unique |<br>| Ciphertext | Not secret | Yes | Encrypted message |<br><br><h3>Final flow</h3><br><br><strong>Encryption</strong><br><br><code>Password + Random Salt → PBKDF2 → 32-byte key → AES-GCM → Ciphertext</code><br><br><strong>Decryption</strong><br><br><code>Password + Stored Salt → PBKDF2 → Same 32-byte key → AES-GCM decrypt → Original message</code><br><br><h3>Security notes</h3><br>- Never store the password or derived key in the encrypted package.<br>- Store the salt, nonce, ciphertext, and KDF parameters.<br>- Use a fresh random salt for each password-based encryption.<br>- Never reuse a nonce with the same AES-GCM key.<br>- For production systems, choose KDF parameters appropriate to the deployment and consider a memory-hard KDF such as Argon2id.<br>- This notebook prints the derived key only to make the process visible for teaching. Do not do this in a real application.</div>
+            </div>
+        </div>
+    </div>
+    <footer class="export-footer">
+        Exported with <a href="https://www.runcell.dev/tool/ipynb-to-html">runcell</a> — convert notebooks to HTML or PDF anytime at runcell.dev.
+    </footer>
+</body>
+</html>
