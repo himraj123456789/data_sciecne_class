@@ -1,0 +1,582 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hunting Tooth Handshake Simulator</title>
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 14px;
+  background: #101827;
+  color: #f8fafc;
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+
+h1 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  color: #aabbd0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.card {
+  background: #1c293b;
+  border: 1px solid #34445a;
+  border-radius: 14px;
+  padding: 14px;
+  margin: 13px 0;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+label {
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+input {
+  width: 100%;
+  margin-top: 7px;
+  padding: 11px;
+  background: #101827;
+  border: 1px solid #52647b;
+  color: white;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  padding: 12px;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #475569;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 13px;
+}
+
+.buttons button {
+  flex: 1;
+  min-width: 95px;
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.group {
+  background: #101827;
+  padding: 10px;
+  border-radius: 11px;
+  text-align: center;
+}
+
+.group h3 {
+  font-size: 15px;
+  margin: 4px 0 10px;
+}
+
+.people {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+  justify-items: center;
+}
+
+.person {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #334155;
+  font-size: 12px;
+  border: 2px solid transparent;
+  transition: .2s;
+}
+
+.person.activeA {
+  background: #2563eb;
+  border-color: #93c5fd;
+  transform: scale(1.15);
+}
+
+.person.activeB {
+  background: #059669;
+  border-color: #6ee7b7;
+  transform: scale(1.15);
+}
+
+.person.met {
+  background: #334155;
+}
+
+.pair {
+  text-align: center;
+  background: #101827;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.pair strong {
+  display: block;
+  font-size: 28px;
+  color: #facc15;
+  margin: 8px;
+}
+
+.pair small {
+  color: #aabbd0;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.stat {
+  background: #101827;
+  padding: 12px;
+  border-radius: 9px;
+}
+
+.stat small {
+  color: #9caec3;
+}
+
+.stat strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 5px;
+}
+
+.progress {
+  height: 12px;
+  background: #334155;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.fill {
+  height: 100%;
+  width: 0%;
+  background: #10b981;
+  transition: width .2s;
+}
+
+.history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.history span {
+  background: #334155;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.history span.current {
+  background: #854d0e;
+  color: #fef3c7;
+}
+
+.info {
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.status {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.good {
+  color: #4ade80;
+}
+
+.warn {
+  color: #fbbf24;
+}
+
+@media(max-width:420px) {
+  body {
+    padding: 9px;
+  }
+  h1 {
+    font-size: 20px;
+  }
+  .person {
+    width: 31px;
+    height: 31px;
+    font-size: 10px;
+  }
+  .card {
+    padding: 11px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🤝 Hunting Tooth Handshake Simulator</h1>
+<p class="subtitle">
+Imagine two groups of students shaking hands.
+Watch how many different pairs can meet before the pattern repeats.
+</p>
+
+<div class="card">
+  <h3>1. Create two groups</h3>
+
+  <div class="controls">
+    <div>
+      <label>Group A students</label>
+      <input type="number" id="aInput" min="2" max="20" value="8">
+    </div>
+    <div>
+      <label>Group B students</label>
+      <input type="number" id="bInput" min="2" max="20" value="15">
+    </div>
+  </div>
+
+  <div class="buttons">
+    <button onclick="applyGroups()">Apply groups</button>
+    <button class="secondary" onclick="preset(8,15)">8 & 15</button>
+    <button class="secondary" onclick="preset(8,16)">8 & 16</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>2. Watch the students</h3>
+
+  <div class="groups">
+    <div class="group">
+      <h3>🔵 Group A</h3>
+      <div class="people" id="groupA"></div>
+    </div>
+
+    <div class="group">
+      <h3>🟢 Group B</h3>
+      <div class="people" id="groupB"></div>
+    </div>
+  </div>
+
+  <p class="subtitle">
+    Blue = current student from A.
+    Green = current student from B.
+  </p>
+
+  <div class="pair">
+    <small>CURRENT HANDSHAKE</small>
+    <strong id="pairText">A1 🤝 B1</strong>
+    <small id="stepText">Handshake number 1</small>
+  </div>
+
+  <div class="buttons">
+    <button onclick="nextStep()">➡ Next handshake</button>
+    <button onclick="togglePlay()" id="playBtn">▶ Auto play</button>
+    <button class="secondary" onclick="reset()">↺ Reset</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>3. How many pairs have met?</h3>
+
+  <div class="stats">
+    <div class="stat">
+      <small>GCD</small>
+      <strong id="gcd">1</strong>
+    </div>
+    <div class="stat">
+      <small>Total possible pairs</small>
+      <strong id="total">120</strong>
+    </div>
+    <div class="stat">
+      <small>Different pairs met</small>
+      <strong id="visited">1</strong>
+    </div>
+    <div class="stat">
+      <small>Pairs before repetition</small>
+      <strong id="lcm">120</strong>
+    </div>
+  </div>
+
+  <p class="subtitle">Handshake progress</p>
+  <div class="progress">
+    <div class="fill" id="fill"></div>
+  </div>
+  <p id="percent">0.8% completed</p>
+  <p class="status good" id="status"></p>
+</div>
+
+<div class="card">
+  <h3>4. Handshake history</h3>
+  <p class="subtitle">Every different pair is recorded below.</p>
+  <div class="history" id="history"></div>
+</div>
+
+<div class="card">
+  <h3>5. Understand the mathematics</h3>
+  <div class="info" id="explanation"></div>
+</div>
+
+</div>
+
+<script>
+let A = 8;
+let B = 15;
+let step = 0;
+let timer = null;
+let visited = new Set();
+let history = [];
+
+function gcd(a,b) {
+  while(b !== 0) {
+    let r = a % b;
+    a = b;
+    b = r;
+  }
+  return a;
+}
+
+function lcm(a,b) {
+  return a / gcd(a,b) * b;
+}
+
+function makePeople() {
+  let groupA = document.getElementById("groupA");
+  let groupB = document.getElementById("groupB");
+
+  groupA.innerHTML = "";
+  groupB.innerHTML = "";
+
+  for(let i=0;i<A;i++) {
+    let p = document.createElement("div");
+    p.className = "person";
+    p.id = "a"+i;
+    p.textContent = i+1;
+    groupA.appendChild(p);
+  }
+
+  for(let i=0;i<B;i++) {
+    let p = document.createElement("div");
+    p.className = "person";
+    p.id = "b"+i;
+    p.textContent = i+1;
+    groupB.appendChild(p);
+  }
+}
+
+function render() {
+  let i = step % A;
+  let j = step % B;
+
+  document.querySelectorAll(".person").forEach(p => {
+    p.classList.remove("activeA","activeB");
+  });
+
+  document.getElementById("a"+i).classList.add("activeA");
+  document.getElementById("b"+j).classList.add("activeB");
+
+  document.getElementById("pairText").textContent =
+    "A"+(i+1)+" 🤝 B"+(j+1);
+
+  document.getElementById("stepText").textContent =
+    "Handshake number "+(step+1);
+
+  let total = A*B;
+  let cycle = lcm(A,B);
+  let count = visited.size;
+  let percentage = count/total*100;
+
+  document.getElementById("gcd").textContent = gcd(A,B);
+  document.getElementById("total").textContent = total;
+  document.getElementById("visited").textContent = count;
+  document.getElementById("lcm").textContent = cycle;
+
+  document.getElementById("fill").style.width =
+    percentage+"%";
+
+  document.getElementById("percent").textContent =
+    percentage.toFixed(1)+"% of all possible pairs visited";
+
+  let isCoprime = gcd(A,B) === 1;
+
+  document.getElementById("status").textContent =
+    isCoprime
+    ? "✓ Coprime groups: every possible pair will meet!"
+    : "⚠ Not coprime: some possible pairs will never meet.";
+
+  document.getElementById("status").className =
+    "status "+(isCoprime?"good":"warn");
+
+  document.getElementById("explanation").innerHTML =
+    "Group A has <b>"+A+"</b> students and Group B has <b>"+
+    B+"</b> students.<br><br>"+
+    "Total possible pairs = "+A+" × "+B+" = <b>"+total+
+    "</b>.<br><br>"+
+    "GCD("+A+","+B+") = <b>"+gcd(A,B)+"</b>.<br>"+
+    "LCM("+A+","+B+") = <b>"+cycle+"</b>.<br><br>"+
+    (isCoprime
+      ? "Since GCD is 1, all "+total+
+        " different pairs meet before the sequence repeats."
+      : "Since GCD is greater than 1, only "+cycle+
+        " different pairs meet. The remaining "+
+        (total-cycle)+" pairs never meet in this sequence.");
+
+  renderHistory();
+}
+
+function renderHistory() {
+  let box = document.getElementById("history");
+  box.innerHTML = "";
+
+  history.forEach((item,index) => {
+    let span = document.createElement("span");
+    span.textContent = item;
+    if(index === history.length-1) {
+      span.classList.add("current");
+    }
+    box.appendChild(span);
+  });
+}
+
+function nextStep() {
+  let cycle = lcm(A,B);
+
+  if(step >= cycle) {
+    pause();
+    return;
+  }
+
+  let i = step % A;
+  let j = step % B;
+  let key = i+","+j;
+
+  if(!visited.has(key)) {
+    visited.add(key);
+    history.push("A"+(i+1)+" 🤝 B"+(j+1));
+  }
+
+  step++;
+
+  if(step < cycle) {
+    render();
+  } else {
+    render();
+    pause();
+    document.getElementById("stepText").textContent =
+      "Full cycle completed! The pattern is about to repeat.";
+  }
+}
+
+function reset() {
+  pause();
+  step = 0;
+  visited.clear();
+  history = [];
+
+  let key = "0,0";
+  visited.add(key);
+  history.push("A1 🤝 B1");
+
+  render();
+}
+
+function applyGroups() {
+  let a = Number(document.getElementById("aInput").value);
+  let b = Number(document.getElementById("bInput").value);
+
+  if(!Number.isInteger(a)||!Number.isInteger(b)||
+     a<2||b<2||a>20||b>20) {
+    alert("Please enter whole numbers from 2 to 20.");
+    return;
+  }
+
+  A = a;
+  B = b;
+  makePeople();
+  reset();
+}
+
+function preset(a,b) {
+  document.getElementById("aInput").value = a;
+  document.getElementById("bInput").value = b;
+  applyGroups();
+}
+
+function togglePlay() {
+  if(timer) {
+    pause();
+    return;
+  }
+
+  document.getElementById("playBtn").textContent = "Ⅱ Pause";
+
+  timer = setInterval(() => {
+    if(step >= lcm(A,B)) {
+      pause();
+      return;
+    }
+    nextStep();
+  },700);
+}
+
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  document.getElementById("playBtn").textContent = "▶ Auto play";
+}
+
+makePeople();
+reset();
+</script>
+</body>
+</html>
